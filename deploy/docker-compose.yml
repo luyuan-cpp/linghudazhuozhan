@@ -1,0 +1,35 @@
+services:
+  lh-battle:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.battle
+    environment:
+      LH_ENV: production
+      LH_BATTLE_ADDR: ":19500"
+      LH_SHARED_SECRET: "${LH_SHARED_SECRET:?set >=24-char secret}"
+    ports:
+      - "19500:19500"
+    restart: unless-stopped
+
+  lh-lobby:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.platform
+    depends_on:
+      - lh-battle
+    environment:
+      LH_ENV: production
+      LH_LOBBY_ADDR: ":19480"
+      LH_SHARED_SECRET: "${LH_SHARED_SECRET:?set >=24-char secret}"
+      LH_BATTLE_INTERNAL_URL: "http://lh-battle:19500"
+      LH_BATTLE_PUBLIC_WS_URL: "${LH_PUBLIC_WS_URL:-wss://battle.example.com}"
+      LH_PUBLIC_SELF_URL: "http://lh-lobby:19480"
+      LH_STATE_FILE: "/data/lh_lobby_state.json"
+    volumes:
+      - lh_lobby_data:/data
+    ports:
+      - "19480:19480"
+    restart: unless-stopped
+
+volumes:
+  lh_lobby_data:

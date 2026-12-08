@@ -1,0 +1,16 @@
+[submodule "art"]
+	path = art
+	url = ../linghudazhuozhan-art.git
+	branch = main
+[submodule "client"]
+	path = client
+	url = ../linghudazhuozhan-client.git
+	branch = main
+[submodule "server-platform"]
+	path = server-platform
+	url = ../linghudazhuozhan-server-platform.git
+	branch = main
+[submodule "server-battle"]
+	path = server-battle
+	url = ../linghudazhuozhan-server-battle.git
+	branch = main

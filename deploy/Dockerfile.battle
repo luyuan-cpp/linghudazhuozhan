@@ -1,0 +1,11 @@
+FROM golang:1.24-alpine AS build
+WORKDIR /src
+COPY server-battle/ ./
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -o /out/lh-battle ./cmd/lh-battle
+
+FROM alpine:3.21
+RUN adduser -D -H app
+USER app
+COPY --from=build /out/lh-battle /usr/local/bin/lh-battle
+EXPOSE 19500
+ENTRYPOINT ["/usr/local/bin/lh-battle"]

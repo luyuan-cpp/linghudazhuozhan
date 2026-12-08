@@ -1,0 +1,11 @@
+FROM golang:1.24-alpine AS build
+WORKDIR /src
+COPY server-platform/go/lh_lobby/ ./
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -o /out/lh-lobby ./cmd/lh-lobby
+
+FROM alpine:3.21
+RUN adduser -D -H app
+USER app
+COPY --from=build /out/lh-lobby /usr/local/bin/lh-lobby
+EXPOSE 19480
+ENTRYPOINT ["/usr/local/bin/lh-lobby"]
