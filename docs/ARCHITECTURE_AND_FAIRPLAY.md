@@ -41,11 +41,19 @@
 - **无痛成长**：对局自然产出外观币与通行证经验，绝不设数值卡点。
 
 ### 2. 按端分层的良心变现体系
-- **PC / 主机端**：低价买断本体 + **房主共享内容 DLC**（`dlc_spring_expedition_pack`，只要房主拥有，同房 1–4 名好友共享秘境与节庆内容）。
-- **小游戏 / 网页端**：服务端 `/api/v1/ads/reward` 与客户端 `LinghuFairPlayGuard` **硬拦截任何 `forced_interstitial` 强制插屏请求（403）**；仅保留纯自愿激励视频 + 一次性低价 **「永久免广告特权卡」**（`perm_ad_free_card`，买断后调用奖励接口自动 `ad_skipped: true` 跳过广告直领外观币）。
-- **全平台长期营收（明码标价纯外观直购）**：春雷灯笼糖泡 `1189`、金龙贺岁糖泡 `1445`、经典主角朱绢/靛绢试穿服饰、入场战旗、结算 MVP 动作、头像框与联机表情包；支持 **Steam 式缺件 85 折礼盒补齐**（自动扣除已拥有项）与好友赠礼，带 `receipt_id` 幂等防重复扣款。
-- **「永不过期」游历通行证**：`pass_spring_vol1` 硬锁 `never_expires == true`，绝不赛季清零逼肝。
-- **多人开黑视觉共鸣裂变**：房内任意一名队友拥有并装备「招财聚宝道场主题」（`resonance_spring_wealth_hall`），全房 1–4 人即时共享春节招财视觉氛围（0 战斗属性加成）。
+- **PC / 主机端**：低价买断本体 + **房主共享内容 DLC（Friend Pass）**（`dlc_spring_expedition_pack` 覆盖第 2 章·机关古窑「机关炉魁」与第 3 章·海湾水宫「潮玉龙君」，第 1 章·盘龙灯会免费；只要房主拥有 DLC，同房 1–4 名零氪好友免费共享开荒）。
+- **小游戏 / 网页端**：服务端 `/api/v1/ads/reward` 与客户端 `LinghuFairPlayGuard` **硬拦截任何 `forced_interstitial` 强制插屏请求（403）**；按周封顶 14 次（无日清打卡）提供 3 个纯自愿激励槽位：`cosmetic_coins`（外观币）、`trial_skin_1match`（单局外观试穿，绝不授永久权）、`coop_revive_once`（仅限合作探险 PVE 单局唯一 1 次自愿续命，PVP 模式双端 403 严禁）+ 一次性低价 **「永久免广告特权卡」**（`perm_ad_free_card`，买断后所有自愿槽位自动 `ad_skipped: true` 跳过广告直领）。
+- **全平台长期营收（明码标价 0 数值直购与社交复购）**：
+  - **经典外观 + 1 小时免费试穿 + 85 折系列补齐**：糖泡皮肤 `1189`/`1445`、经典主角服饰、局部染色色卡（`dye_vermilion_gold`/`dye_celadon_frost`）、**0 数值双阶段陪伴灵伴**（`companion_jade_panda`/`companion_cloud_alpaca`，纯陪打满 3 局自动由幼体长成成年体，零饲料氪金）、**0 数值局内道具变身座驾**（`mount_golden_pumpkin_cart`/`mount_jade_spring_basin`，吃地图免费疾行道具触发专属座驾换肤，全员移速一致）、以及 **一键穿搭码 `LH1:...` 与缺件 85 折抄作业补齐**（`/api/v1/wardrobe/outfit_code` & `/api/v1/wardrobe/copy_outfit`）。
+  - **明码「四选一自选匣」与心意纪念徽章**：`choice_spring_treasure_box`（绝不抽卡，防重复已拥有项）+ `tea_for_dev_badge`（6 元请作者喝杯热茶纯纪念徽章）。
+  - **「永不绝版书架制」游历通行证**：`pass_spring_vol1` + `pass_lantern_vol2` 多期并行（硬锁 `never_expires == true`），支持 `/api/v1/pass/select` 0 消耗自由切换在研卷，满点溢出自动顺延至下一本未满手记，绝不赛季清零。
+  - **多人社交情绪与派对排面**：
+    - **开黑视觉共鸣共享**：任意队友装备 `resonance_spring_wealth_hall`，全房 1–4 人共享招财主题场；
+    - **派对房主轻享卡（30天/90天，180天叠加上限，绝不拆日领）**：解锁**双词缀对称混搭自定义房**（零氪好友免费进房畅玩）与每周 3 次额外随心 1 小时试穿；
+    - **同心搭子/金兰契约（`pact_sworn_bond`，1 人买双人用）**：同队互救水泡触发专属 `bond_rescue` 合体救援演出（0 数值）；
+    - **全房同乐庆功烟花（`item_celebration_firework`）**：房内/局内燃放全房沾喜气领外观币（个人周上限 300 铜钱防蹲点刷币，单局上限 5 发防遮挡）；
+    - **2 元朱金公开战帖（`item_golden_duel_scroll`）**：开局成功才实扣（流局零损），大厅金色横幅置顶与公开围观标记（0 数值、0 对赌）。
+  - **竞技清晰模式（`competitive_clarity_mode`）**：客户端一键切换并云同步，确保大型外观与灵伴绝不遮挡 15×13 格子走位与水泡判定视野。
 
 ---
 

@@ -168,7 +168,7 @@ def main() -> None:
                 timeout=5,
             )
             assert bad.returncode != 0, f"{name} must reject weak secret in production"
-        print("[PASS 1/8] Production weak-secret startup gate enforced on both servers")
+        print("[PASS 1/9] Production weak-secret startup gate enforced on both servers")
 
         battle_port = find_free_port()
         lobby_port = find_free_port()
@@ -203,7 +203,7 @@ def main() -> None:
         assert code == 204 and hdrs.get("Access-Control-Allow-Origin") == "*", f"CORS battle failed: {code} {hdrs}"
         code, _, _ = http_req(lobby_url + "/api/v1/profile")
         assert code == 401, f"Expected 401 on unauth profile, got {code}"
-        print("[PASS 2/8] CORS preflight (204) and unauthenticated 401 verified")
+        print("[PASS 2/9] CORS preflight (204) and unauthenticated 401 verified")
 
         # Stage 3: Fair-Play catalog invariants
         code, _, raw = http_req(lobby_url + "/api/v1/catalog")
@@ -214,7 +214,7 @@ def main() -> None:
         assert len(cat["heroes"]) == 4 and all(h["free_unlock"] and h["combat_bonus"] == 0 for h in cat["heroes"])
         assert all(it["combat_bonus"] == 0 and not it["is_gacha"] for it in cat["shop_items"])
         assert all(tp["never_expires"] and tp["combat_bonus"] == 0 for tp in cat["travel_pass"])
-        print("[PASS 3/8] Fair-Play 0-P2W/0-gacha/never-expiring catalog invariants verified")
+        print("[PASS 3/9] Fair-Play 0-P2W/0-gacha/never-expiring catalog invariants verified")
 
         # Stage 4: Multi-platform auth & cloud save 409 conflict
         code, _, raw = http_req(lobby_url + "/api/v1/auth/login", "POST", {"user_id": "p_steam", "nickname": "关云长", "platform": "pc_steam"})
@@ -228,7 +228,7 @@ def main() -> None:
 
         code, _, _ = http_req(lobby_url + "/api/v1/profile/save", "POST", {"expected_version": 99, "selected_hero_id": "zhao_yun"}, auth_a)
         assert code == 409, f"Expected 409 cloud save conflict, got {code}"
-        print("[PASS 4/8] Multi-platform auth & versioned cloud save 409 conflict verified")
+        print("[PASS 4/9] Multi-platform auth & versioned cloud save 409 conflict verified")
 
         # Stage 5: Tiered conscientious monetization
         code, _, raw = http_req(lobby_url + "/api/v1/shop/purchase", "POST", {"receipt_id": "rc_res", "item_id": "resonance_spring_wealth_hall"}, auth_a)
@@ -269,7 +269,7 @@ def main() -> None:
             "expected_version": 1, "selected_hero_id": "lin_chong", "equipped_bubble": "bubble_1445"
         }, auth_b)
         assert code == 200
-        print("[PASS 5/8] Tiered monetization (0-P2W/bundle/gift/ad-free-skip/never-expiring pass/reservoir) verified")
+        print("[PASS 5/9] Tiered monetization (0-P2W/bundle/gift/ad-free-skip/never-expiring pass/reservoir) verified")
 
         # Stage 6: 1-player solo instant start with AI bot over real WebSocket
         code, _, raw = http_req(lobby_url + "/api/v1/rooms/create", "POST", {"mode": "classic_pvp", "affix": "chain_fire"}, auth_a)
@@ -294,7 +294,7 @@ def main() -> None:
         assert saw_bubble, "Expected placed bubble with cosmetic skin 1189 in real WS snapshot"
         ws_solo.send_json({"cmd": "resign", "seq": 3})
         ws_solo.close()
-        print("[PASS 6/8] 1-player solo instant-start + AI bot + real WebSocket bubble skin 1189 verified")
+        print("[PASS 6/9] 1-player solo instant-start + AI bot + real WebSocket bubble skin 1189 verified")
 
         # Stage 7: 2-player co-op expedition with Team Resonance + Host-Shared DLC + WS reconnect + settlement
         code, _, raw = http_req(lobby_url + "/api/v1/rooms/create", "POST", {"mode": "coop_expedition", "affix": "treasure_drop"}, auth_a)
@@ -335,7 +335,7 @@ def main() -> None:
         assert got_over, "Expected match_over over WebSocket"
         ws_a.close()
         ws_b2.close()
-        print("[PASS 7/8] 2-player co-op expedition, shared resonance/DLC, d48dead2 triggers/slime & WS reconnect verified")
+        print("[PASS 7/9] 2-player co-op expedition, shared resonance/DLC, d48dead2 triggers/slime & WS reconnect verified")
 
         # Stage 8: Wait for automatic HMAC settlement callback, verify idempotency & restart atomic persistence
         time.sleep(0.5)
@@ -360,7 +360,77 @@ def main() -> None:
         code, _, raw = http_req(lobby_url + "/api/v1/auth/login", "POST", {"user_id": "p_steam", "platform": "pc_steam"})
         prof_after = json.loads(raw)["profile"]
         assert prof_after["pass_xp"] == prof_before["pass_xp"] and "bubble_1189" in prof_after["owned_items"]
-        print("[PASS 8/8] Signed settlement callback, duplicate idempotency & atomic restart persistence verified")
+        print("[PASS 8/9] Signed settlement callback, duplicate idempotency & atomic restart persistence verified")
+
+        # Stage 9: Extended fair-play features (bookshelf, 1h trial, 4-in-1 choice box, OOTD 85% copy,
+        # sworn pact, party pass dual-affix golden duel room, firework cap, PVE-only revive, chapter 2 Friend Pass)
+        code, _, raw = http_req(lobby_url + "/api/v1/auth/login", "POST", {"user_id": "p_party_host", "nickname": "齐天大圣", "platform": "pc_steam"})
+        assert code == 200
+        tok_ph = json.loads(raw)["token"]
+        code, _, raw = http_req(lobby_url + "/api/v1/auth/login", "POST", {"user_id": "p_party_guest", "nickname": "常山赵子龙", "platform": "minigame_wechat"})
+        assert code == 200
+        tok_pg = json.loads(raw)["token"]
+        auth_ph = {"Authorization": "Bearer " + tok_ph}
+        auth_pg = {"Authorization": "Bearer " + tok_pg}
+
+        # 1h free trial on guest never grants permanent ownership
+        code, _, raw = http_req(lobby_url + "/api/v1/wardrobe/trial", "POST", {"item_id": "companion_jade_panda"}, auth_pg)
+        assert code == 200 and json.loads(raw)["permanent_granted"] is False
+        # 4-in-1 choice box + party host pass + sworn pact + mount + firework + golden scroll on host
+        code, _, raw = http_req(lobby_url + "/api/v1/shop/purchase", "POST", {
+            "receipt_id": "rc_e2e_cb", "choice_box_id": "choice_spring_treasure_box", "chosen_item_id": "companion_jade_panda"
+        }, auth_ph)
+        assert code == 200
+        for idx, iid in enumerate(("mount_golden_pumpkin_cart", "dye_vermilion_gold", "party_host_pass_30d", "pact_sworn_bond", "item_celebration_firework", "item_golden_duel_scroll")):
+            code, _, _ = http_req(lobby_url + "/api/v1/shop/purchase", "POST", {"receipt_id": f"rc_e2e_p_{idx}", "item_id": iid}, auth_ph)
+            assert code == 200, f"failed buying {iid}"
+        # Save host OOTD + clarity mode -> export code -> guest copies at 85% missing-only
+        code, _, _ = http_req(lobby_url + "/api/v1/profile/save", "POST", {
+            "expected_version": 1, "selected_hero_id": "sun_wukong",
+            "equipped_companion": "companion_jade_panda", "equipped_mount_skin": "mount_golden_pumpkin_cart",
+            "equipped_dye": "dye_vermilion_gold", "competitive_clarity_mode": True
+        }, auth_ph)
+        assert code == 200
+        code, _, raw = http_req(lobby_url + "/api/v1/wardrobe/outfit_code", "POST", {}, auth_ph)
+        assert code == 200
+        ootd_code = json.loads(raw)["outfit_code"]
+        code, _, raw = http_req(lobby_url + "/api/v1/wardrobe/copy_outfit", "POST", {"outfit_code": ootd_code, "confirm_purchase": True, "receipt_id": "rc_e2e_ootd"}, auth_pg)
+        assert code == 200 and "mount_golden_pumpkin_cart" in json.loads(raw)["granted_items"]
+        # Sworn bond pact (1 buyer binds both)
+        code, _, _ = http_req(lobby_url + "/api/v1/social/pact", "POST", {"partner_user_id": "p_party_guest"}, auth_ph)
+        assert code == 200
+        # Bookshelf switch to vol2
+        code, _, raw = http_req(lobby_url + "/api/v1/pass/select", "POST", {"pass_id": "pass_lantern_vol2"}, auth_ph)
+        assert code == 200 and json.loads(raw)["active_pass_id"] == "pass_lantern_vol2"
+        # PVP revive ad strictly blocked 403; co-op revive allowed 200
+        code, _, _ = http_req(lobby_url + "/api/v1/ads/reward", "POST", {"ad_type": "voluntary_rewarded", "ad_slot": "coop_revive_once", "mode": "classic_pvp"}, auth_pg)
+        assert code == 403
+        code, _, _ = http_req(lobby_url + "/api/v1/ads/reward", "POST", {"ad_type": "voluntary_rewarded", "ad_slot": "coop_revive_once", "mode": "coop_expedition"}, auth_pg)
+        assert code == 200
+        # Dual-affix Golden Duel room + room firework + real WS snapshot verification
+        code, _, raw = http_req(lobby_url + "/api/v1/rooms/create", "POST", {
+            "mode": "classic_pvp", "affix": "speed_festival", "secondary_affix": "chain_fire",
+            "use_golden_scroll": True, "public_duel_title": "春节道场公开赛"
+        }, auth_ph)
+        assert code == 200
+        duel_room = json.loads(raw)["room"]["room_id"]
+        code, _, _ = http_req(lobby_url + "/api/v1/rooms/join", "POST", {"room_id": duel_room}, auth_pg)
+        assert code == 200
+        code, _, raw = http_req(lobby_url + "/api/v1/rooms/firework", "POST", {"room_id": duel_room}, auth_ph)
+        assert code == 200 and json.loads(raw)["gifted_members"] == 2
+        code, _, raw = http_req(lobby_url + "/api/v1/rooms/start", "POST", {"room_id": duel_room}, auth_ph)
+        assert code == 200
+        duel_start = json.loads(raw)
+        assert duel_start["secondary_affix"] == "chain_fire" and duel_start["golden_duel_active"] is True
+        ws_ph = MiniWSClient("127.0.0.1", battle_port, "/ws?" + urllib.parse.urlencode({"room_id": duel_room, "ticket": duel_start["ticket"]}))
+        sd = ws_ph.recv_json()
+        assert sd["secondary_affix"] == "chain_fire" and sd["golden_duel_active"] is True
+        assert sd["players"][0]["companion_id"] == "companion_jade_panda" and sd["players"][0]["mount_skin_id"] == "mount_golden_pumpkin_cart"
+        assert sd["players"][0]["speed"] == sd["players"][1]["speed"] and sd["players"][0]["power"] == sd["players"][1]["power"]
+        ws_ph.send_json({"cmd": "cast_firework", "seq": 1})
+        ws_ph.send_json({"cmd": "resign", "seq": 2})
+        ws_ph.close()
+        print("[PASS 9/9] Extended fair-play bookshelf, 1h trial, choice box, OOTD 85% copy, pact, firework, dual-affix golden duel & 0-P2W WS verified")
         print("E2E_ALL_PASSED")
     finally:
         for p in procs:

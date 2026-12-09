@@ -8,9 +8,9 @@
 |---|---|---|---|---|
 | 主控仓 | `https://github.com/luyuan-cpp/linghudazhuozhan` | Public | `main` | 随本次主控仓提交更新 |
 | 美术子模块 (`art/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-art` | **Private (LFS)** | `main` | `280e3af75540ed78bfbb983ec83529f06499750b` |
-| Unity 客户端 (`client/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-client` | Public | `main` | `d3e3ef333f27223a7dfa91921424aa342a6df45c` |
-| 平台服 (`server-platform/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-platform` | Public | `main` | `4093a56a9223f3830aa19afa046e6957a84182fa` |
-| 独立战斗服 (`server-battle/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-battle` | Public | `main` | `c76557dce8f08827aed660674bcf35d21fddcc69` |
+| Unity 客户端 (`client/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-client` | Public | `main` | `11519f1dab4fd4b9d751f0c6db0f540b1b3910a6` |
+| 平台服 (`server-platform/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-platform` | Public | `main` | `1f652bd1fc73c9886becfbe5b37dcb26c88973fa` |
+| 独立战斗服 (`server-battle/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-battle` | Public | `main` | `14fbdd4f36378717ec092a6c1bf182865b11e4be` |
 
 - **美术源私库基线**：`luyuan-cpp/qqtang-daoist-art-backup` 提交 `d48dead250316a4634682859f579f304601e0596`（全量 377 张地图 721 条路径成品齐备，末批补齐 8 条原生图形路径 / 49 帧位，原仓 113/113 测试通过）。
 - **平台服上游基线**：`luyuan-cpp/xuanming-server-mmo` `main` 提交 `921f7e89ce37e5382bf6974b1b87fd76a054f088`（零修改任何上游原有文件）。
@@ -21,8 +21,12 @@
 - [x] **小游戏 `< 4 MiB` 首包与远端 CDN 分包**：`tools/sync_art_to_unity.py` 同步 849 项运行美术到 gitignored 的 `client/Assets/Art/`；`tools/build_cdn_bundles.py` 生成 **2.719 MiB**（`2,851,080 B < 4 MiB` 硬红线）首包 `core-boot.zip` 与 5 个远端分包清单 `client/Assets/StreamingAssets/cdn_manifest.json`。
 - [x] **零侵入隔离局外平台服（`server-platform/go/lh_lobby/`）**：零第三方依赖、零修改上游文件；`fairplay.Catalog.Validate()` 启动红线硬校验、全局 CORS 预检放行、Unity `JsonUtility` 扁平数组协议、多端登录、409 冲突保护云存档、0 数值直购与缺件 85 折礼盒/好友赠礼/`receipt_id` 幂等、强制插屏 403 拦截与永久免广告卡自动跳过激励视频、永不过期游历通行证、4 周滚存回归蓄水池、1–4 人房间共享春节视觉共鸣与房主共享 DLC、HMAC-SHA256 战斗建房/重连票据与 `room_id` 幂等结算、`LH_STATE_FILE` fsync+rename 原子持久化及 `LH_ENV=production` 强密钥护栏；`go test -v ./...` 全绿。
 - [x] **独立 Go 多人实时战斗服（`server-battle/`）**：零第三方依赖、内置 RFC 6455 WebSocket + CORS、20Hz 15×13 格权威模拟（拐角平滑、连环引爆、被困 4 秒队友救援与铜针自救、踢泡、推箱、抢包山、合作探险 3 波露玉水团+盘龙铜灯兽首领）、4 种全员对称联机词缀、4 组 `d48dead2` 交互触发机关与露玉水团副层标记、1 人房自动 AI 演武、HMAC 票据断线重连与 3 次退避重试签名结算回调；`go test -v ./...` 全绿。
-- [x] **Unity 7000.0.0a22 跨平台客户端批处理编译与自检全通**：3 大运行时底座 + `IPlatformService` + 主机手柄焦点预留 + UGUI `EventSystem` + 安全区 + `LinghuSocketBridge.jslib` WSS 桥接 + 8 个交互按钮接线；真实 `Unity.exe -batchmode -nographics -quit` 退出码 **0**，`client/IntegrationReports/unity_batch_verification.json` 核验：`ok: true`、684 Sprites + 21 AudioClips 绑定、17/17 九宫格边框非零、49/49 `d48dead2` 帧绑定、4/4 经典主角、2/2 糖泡皮肤、4/4 平台适配器、P2W/抽卡/强制插屏拦截、`JsonUtility` 往返、`EventSystem` 存在与 `< 4 MiB` 首包全部通过。
-- [x] **生产模式跨仓真实全栈 E2E 全通**：`python ./tools/e2e_fullstack_test.py` 在 `LH_ENV=production` 下启动真实编译双服，全部 8 个阶段断言 `E2E_ALL_PASSED`（含弱密钥拒启、CORS 204、未鉴权 401、0-P2W 红线、多端登录与 409 冲突、良心商业化全闭环、1 人秒开 AI 真实 WebSocket 糖泡皮肤 `1189`、2 人合作探险共鸣/DLC/`d48dead2` 机关与露玉水团/断线重连、自动签名结算与重复幂等及重启原子持久化）。
+- [x] **良心增收与差异化玩法全栈闭环（`server-platform/go/lh_lobby` + `server-battle` + `client`）**：
+  - 永不绝版「双卷书架制」游历手记（`pass_spring_vol1` + `pass_lantern_vol2`，`/api/v1/pass/select` 0 消耗切卷、满点自动顺延）；
+  - 1 小时免费试穿（`/api/v1/wardrobe/trial`，绝不写入永久拥有集合）+ 0 数值双阶段陪伴灵伴（`companion_jade_panda` / `companion_cloud_alpaca`，陪打满 3 局自然幼体→成年）+ 0 数值局内道具变身座驾（`mount_golden_pumpkin_cart` / `mount_jade_spring_basin`）+ 局部染色卡 + 一键穿搭码 `LH1:...` 与缺件 85 折抄作业补齐（`/api/v1/wardrobe/outfit_code` & `/api/v1/wardrobe/copy_outfit`）；
+  - 明码四选一自选匣（`choice_spring_treasure_box`）+ 6 元「请作者喝杯热茶」纯纪念徽章 + 派对房主轻享卡（30/90 天，180 天叠加上限，解锁全员对称双词缀自定义房与周 3 次随心试穿）+ 搭子/金兰契约（`pact_sworn_bond`，1 人买双人用，局内互救触发 `bond_rescue` 特效）+ 全房同乐庆功烟花（周上限 300 铜钱防刷、单局上限 5 发）+ 2 元朱金公开战帖（开局成功才实扣，流局零损）+ 探险三章（第 1 章免费、第 2/3 章房主买全房 1–4 人免票同玩）+ PVE 单局唯一 1 次自愿复活（PVP 双端 403/引擎硬拦截）+ 竞技清晰模式（`competitive_clarity_mode`）。
+- [x] **Unity 7000.0.0a22 跨平台客户端批处理编译与自检全通**：3 大运行时底座 + `IPlatformService` + 主机手柄焦点预留 + UGUI `EventSystem` + 安全区 + `LinghuSocketBridge.jslib` WSS 桥接 + 15 个九宫格交互按钮全接线；真实 `Unity.exe -batchmode -nographics -quit` 退出码 **0**，`client/IntegrationReports/unity_batch_verification.json` 核验：`ok: true`、684 Sprites + 21 AudioClips 绑定、17/17 九宫格边框非零、49/49 `d48dead2` 帧绑定、4/4 经典主角、2/2 糖泡皮肤、4/4 平台适配器、P2W/抽卡/强制插屏/自选匣抽卡/PVP 复活广告/非对称双词缀全部拦截、核心与扩展 `JsonUtility` DTO 往返、`EventSystem` 存在与 `< 4 MiB` 首包全部通过。
+- [x] **生产模式跨仓真实全栈 E2E 全通（9/9 阶段）**：`python ./tools/e2e_fullstack_test.py` 在 `LH_ENV=production` 下启动真实编译双服，全部 9 个阶段断言 `E2E_ALL_PASSED`（含弱密钥拒启、CORS 204、未鉴权 401、0-P2W 红线、多端登录与 409 冲突、良心商业化全闭环、1 人秒开 AI 真实 WebSocket 糖泡皮肤 `1189`、2 人合作探险共鸣/DLC/`d48dead2` 机关与露玉水团/断线重连、自动签名结算与重启原子持久化，以及第 9 阶段书架切卷/1 小时试穿/四选一自选匣/85 折穿搭抄作业/搭子契约/全房烟花/双词缀朱金公开赛与 0-P2W WebSocket 实测）。
 
 ## 3. 换电脑一键接续步骤
 
