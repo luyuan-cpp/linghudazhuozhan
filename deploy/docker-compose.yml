@@ -7,6 +7,12 @@ services:
       LH_ENV: production
       LH_BATTLE_ADDR: ":19500"
       LH_SHARED_SECRET: "${LH_SHARED_SECRET:?set >=24-char secret}"
+      # Optional free-LLM slow-brain director (leave empty for pure local 20Hz fast-brain):
+      LH_AI_LLM_ENDPOINT: "${LH_AI_LLM_ENDPOINT:-}"
+      LH_AI_LLM_MODEL: "${LH_AI_LLM_MODEL:-}"
+      LH_AI_LLM_API_KEY: "${LH_AI_LLM_API_KEY:-}"
+      LH_AI_LLM_INTERVAL_SEC: "${LH_AI_LLM_INTERVAL_SEC:-8}"
+      LH_AI_LLM_TIMEOUT_MS: "${LH_AI_LLM_TIMEOUT_MS:-2500}"
     ports:
       - "19500:19500"
     restart: unless-stopped
