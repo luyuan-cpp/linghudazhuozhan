@@ -23,6 +23,19 @@
 | **④ 角色、骨骼动画与特效** | `sprite-gen`、`spine-animation-ai`、`unity-animation`、`sprite-editor`、`manage-sprite-atlas`、`pixelfx`、`pixelcore`、`create-vfx-effects`、`create-game-assets` | 角色骨骼/状态机过渡、SpriteAtlas V2 合批、受击闪白与命中粒子特效、像素/道家 Q 版画风统一 |
 | **⑤ 场景、手感、相机与音频** | `game-feel`、`camera-systems`、`shader-programming`、`unity-tilemap-2d`、`audio-design`、`optimize-audio`、`route-audio-to-mixer-groups`、`craft-game-floors`、`input-systems`、`physics-tuning` | 帧率无关指数相机跟随、`trauma^2` 震屏与顿帧、移动端 Shader 精度、AudioMixer 总线与分贝音量滑块 |
 
+## 2.5 成品标杆四大品质门禁（强制，2026-12-10 负责人定）
+
+> **当前定位**：本项目**核心代码逻辑均已实现**，现阶段唯一目标是从“60 分功能 Demo”打磨至**「90 分成品游戏标杆」**。严禁把 38 仓 Skills 仅当“顺手参考”，必须将其作为**强制质量门禁**——没有实机截屏对照、视觉评分卡或 Python 万局仿真数据，一律不得宣称品质过关。
+
+| 品质板块 | 强制绑定 Skills | 核心落地动作（告别程序美术与拍脑袋调表） | 必交过关证据 |
+|---|---|---|---|
+| **① UI 品质** | `game-ui-workflow`、`game-ui-ux`、`optimize-text-mesh-pro` | 停掉“代码硬拼面板”：先锁 1 页视觉契约（色板/3 级字号/描边/圆角）→ `gpt-image-2.6-sunburst (max)` 3 选 1 定稿 3 张基准母图（大厅/战斗 HUD/结算）→ 同源拆件、9-slice、`SpriteAtlas V2` → 客户端 `scale=1.000` 1:1 落地 | 实机/Editor 截屏与基准母图并排对照 + 安全区/胶囊避让全绿 |
+| **② 场景品质** | `dream-loop`、`craft-game-floors`、`shader-programming`、`camera-systems` | 截取现有实机画面生成同构图成品目标图（`.dream-loop/target.png`）→ 强制**三层明度/饱和度分离**（地面远景低饱和，角色/弹幕高对比+脚底投影+边缘光）→ 补环境粒子/水波 Shader + 指数平滑相机 + 色彩分级/暗角 | 优化前后实机截屏对比 + `visual-scorecard` 逐项评分记录 |
+| **③ 角色动作与手感** | `spine-animation-ai`/`sprite-gen`、`unity-animation`、`game-feel`、`create-vfx-effects`/`pixelfx`、`audio-design`、`route-audio-to-mixer-groups` | 动作补齐 **4 段节奏**（前摇 → 挤压拉伸爆发帧 → 30–60ms 命中定帧 → 收招缓冲）+ **受击三连击**（0.08s 白闪 Shader + 击退 + 命中粒子 + `trauma^2` 微震 + 弹跳跳字）+ **音效绑定**（3–5% 随机音高、`AudioMixer` 分贝总线与爆发 Ducking） | 关键动作/受击反馈实测分帧截屏或录屏 + `AudioMixer` 总线核验 |
+| **④ 策划与数值品质** | `gamedev-balance-check` + 品类 Skill（`roguelike`/`card-game`/`tower-defense`/`rpg`）+ `level-design` | 先定硬体验指标（TTK、单局时长、1/3/5 分钟爽点节奏、主流流派胜率差 ≤ 8%）→ **强制写 Python 蒙特卡洛仿真跑 5,000–10,000 局**抓出退化策略与刮痧/暴毙断点 → 严守反「像上班」与零 P2W 红线 | 可复现 Python 仿真脚本 + 通关率/流派/经济曲线报告落盘 `docs/` |
+
+**单项目 4 步推进闭环**：① 截实机 3 屏定视觉契约与 `target.png` 靶图 → ② 跑 Python 万局仿真调表并补齐动作 4 段手感与 `AudioMixer` → ③ 按靶图 1:1 换装成品 UI 与三层明暗场景 → ④ 真实编译/冒烟/截屏过关并沉淀复用。
+
 ## 3. 必装游戏开发专项 Skills 清单（38 仓全量，来源于 `luyuan-cpp/gamedev-agent-skills-list`）
 
 - **来源仓库**：`https://github.com/luyuan-cpp/gamedev-agent-skills-list`
