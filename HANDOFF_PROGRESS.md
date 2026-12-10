@@ -31,7 +31,7 @@
   - **快脑（20Hz 本地零延迟保底，0-P2W）**：时空危险场（墙壁/木箱遮挡 + 踢泡轨迹 + 分难度 `casual`/`normal`/`master` 链爆预判深度）+ BFS 放泡逃生预检与安全车道撤退（零自杀）+ `~200ms` 延迟感知 + 4 套人格模板（`rusher`/`farmer`/`trickster`/`partner`）+ 离线习惯教练（`ai_coach.go`）+ 踢泡防误炸队友与抢包山护送 + 延迟扎针与队友靠近省针等救 + 单人合作探险自动配搭子 AI + 触发式 `emote`/`ai_callout`；
   - **全链路难度透传与离线拟人沙盒**：平台服 `lh_lobby` `/api/v1/rooms/create` → `/api/v1/rooms/start` → `server-battle` → WebSocket 快照与 `LinghuGameApp` 全链路打通 `bot_difficulty`；Unity `LinghuLocalSandbox.cs` 彻底升级为同构拟人快脑（含离线合作探险搭子 AI、追击避火水团与读招预警/狂暴首领）；
   - **合作探险 PVE 与 5 维度工程加固**：双边拐角绕柱滑动、180° 严格对称地图与加权掉落（铜针上限 3）、同 Tick 火焰去重、非阻塞 WS 发送泵、60Hz 插值竞技场视图、分层音频与触控/焦点导航、URP + `SpriteAtlasV2` 合批、`workshop_puzzle` 与社区赛季接口；
-  - **慢脑（可选免费大模型异步战术导演）**：纯 Go 标准库 OpenAI Chat Completions 兼容适配器（`LH_AI_LLM_*` 一键接本地 Ollama/云端免费模型），独立 goroutine 非阻塞运行 + 3 次失败 30s 熔断兜底；`server-battle` 30/30 单测、`lh_lobby` 6/6 单测、`tools/test_free_llm_director.py` 3/3、生产全栈 E2E 9/9 及 Unity 7000.0.0a22 `VerifyOnly` 全部绿灯通过。
+  - **慢脑（可选免费大模型异步战术导演）**：纯 Go 标准库 OpenAI Chat Completions 兼容适配器（`LH_AI_LLM_*` 一键接本地 Ollama/云端免费模型），独立 goroutine 非阻塞运行 + 3 次失败 30s 熔断兜底；`server-battle` 全量单测、`lh_lobby` 全量单测、`tools/test_free_llm_director.py` 3/3、生产全栈 E2E 10/10 及 Unity 7000.0.0a22 `VerifyOnly` + `StandaloneWindows64` 实包构建全部绿灯通过。
 - [x] **生产模式跨仓真实全栈 E2E 全通（10/10 阶段）**：`python ./tools/e2e_fullstack_test.py` 在 `LH_ENV=production` 下启动真实编译双服，全部 10 个阶段断言 `E2E_ALL_PASSED`（含弱密钥拒启、CORS 204、未鉴权 401、0-P2W 红线、多端登录与 409 冲突、良心商业化全闭环、1 人秒开拟人 AI 真实 WebSocket 糖泡皮肤 `1189`、2 人合作探险共鸣/DLC/`d48dead2` 机关与露玉水团/断线重连、自动签名结算与重启原子持久化、第 9 阶段书架切卷/1 小时试穿/四选一自选匣/85 折穿搭抄作业/搭子契约/全房烟花/双词缀朱金公开赛与 0-P2W WebSocket 实测，以及第 10 阶段 6 季轮换回溯、周末杯 0 押注助威/冠军橱窗登记、与 15×13 残局工坊自证通关经 HMAC 结算自动发布及挑战者通关点赞全链路）。
 
 ## 3. 换电脑一键接续步骤
