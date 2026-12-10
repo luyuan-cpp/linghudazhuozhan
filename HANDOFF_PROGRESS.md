@@ -1,6 +1,6 @@
 # 《灵葫大作战》全栈交付与换电脑无缝接续清单 (`HANDOFF_PROGRESS.md`)
 
-> 更新时间：2026-12-08 · 所有仓库统一归属美术对应账号 **`luyuan-cpp`**。
+> 更新时间：2026-12-10 · 所有仓库统一归属美术对应账号 **`luyuan-cpp`**。
 
 ## 1. 仓库矩阵与远端核验 Commit SHA
 
@@ -8,9 +8,9 @@
 |---|---|---|---|---|
 | 主控仓 | `https://github.com/luyuan-cpp/linghudazhuozhan` | Public | `main` | 随本次主控仓提交更新 |
 | 美术子模块 (`art/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-art` | **Private (LFS)** | `main` | `280e3af75540ed78bfbb983ec83529f06499750b` |
-| Unity 客户端 (`client/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-client` | Public | `main` | `11519f1dab4fd4b9d751f0c6db0f540b1b3910a6` |
-| 平台服 (`server-platform/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-platform` | Public | `main` | `1f652bd1fc73c9886becfbe5b37dcb26c88973fa` |
-| 独立战斗服 (`server-battle/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-battle` | Public | `main` | `809b23059678540463ea01251c78e3179c612922` |
+| Unity 客户端 (`client/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-client` | Public | `main` | `784370b36724d1ed5fca1ed8699e94861135c7e9` |
+| 平台服 (`server-platform/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-platform` | Public | `main` | `79363cd3e556fbed9f9eb2d4fc36879d85e8c0ed` |
+| 独立战斗服 (`server-battle/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-battle` | Public | `main` | `f32b394b0bb4b79accc0b4cdbec39ff44847f414` |
 
 - **美术源私库基线**：`luyuan-cpp/qqtang-daoist-art-backup` 提交 `d48dead250316a4634682859f579f304601e0596`（全量 377 张地图 721 条路径成品齐备，末批补齐 8 条原生图形路径 / 49 帧位，原仓 113/113 测试通过）。
 - **平台服上游基线**：`luyuan-cpp/xuanming-server-mmo` `main` 提交 `921f7e89ce37e5382bf6974b1b87fd76a054f088`（零修改任何上游原有文件）。
@@ -25,12 +25,14 @@
   - 永不绝版「双卷书架制」游历手记（`pass_spring_vol1` + `pass_lantern_vol2`，`/api/v1/pass/select` 0 消耗切卷、满点自动顺延）；
   - 1 小时免费试穿（`/api/v1/wardrobe/trial`，绝不写入永久拥有集合）+ 0 数值双阶段陪伴灵伴（`companion_jade_panda` / `companion_cloud_alpaca`，陪打满 3 局自然幼体→成年）+ 0 数值局内道具变身座驾（`mount_golden_pumpkin_cart` / `mount_jade_spring_basin`）+ 局部染色卡 + 一键穿搭码 `LH1:...` 与缺件 85 折抄作业补齐（`/api/v1/wardrobe/outfit_code` & `/api/v1/wardrobe/copy_outfit`）；
   - 明码四选一自选匣（`choice_spring_treasure_box`）+ 6 元「请作者喝杯热茶」纯纪念徽章 + 派对房主轻享卡（30/90 天，180 天叠加上限，解锁全员对称双词缀自定义房与周 3 次随心试穿）+ 搭子/金兰契约（`pact_sworn_bond`，1 人买双人用，局内互救触发 `bond_rescue` 特效）+ 全房同乐庆功烟花（周上限 300 铜钱防刷、单局上限 5 发）+ 2 元朱金公开战帖（开局成功才实扣，流局零损）+ 探险三章（第 1 章免费、第 2/3 章房主买全房 1–4 人免票同玩）+ PVE 单局唯一 1 次自愿复活（PVP 双端 403/引擎硬拦截）+ 竞技清晰模式（`competitive_clarity_mode`）。
-- [x] **Unity 7000.0.0a22 跨平台客户端批处理编译与自检全通**：3 大运行时底座 + `IPlatformService` + 主机手柄焦点预留 + UGUI `EventSystem` + 安全区 + `LinghuSocketBridge.jslib` WSS 桥接 + 15 个九宫格交互按钮全接线；真实 `Unity.exe -batchmode -nographics -quit` 退出码 **0**，`client/IntegrationReports/unity_batch_verification.json` 核验：`ok: true`、684 Sprites + 21 AudioClips 绑定、17/17 九宫格边框非零、49/49 `d48dead2` 帧绑定、4/4 经典主角、2/2 糖泡皮肤、4/4 平台适配器、P2W/抽卡/强制插屏/自选匣抽卡/PVP 复活广告/非对称双词缀全部拦截、核心与扩展 `JsonUtility` DTO 往返、`EventSystem` 存在与 `< 4 MiB` 首包全部通过。
-- [x] **拟人 PVE 双脑策略与可选免费大模型接入（`server-battle/` + `docs/PVE_AI_AND_FREE_LLM.md`）**：
-  - **快脑（20Hz 本地零延迟保底，0-P2W）**：时空危险场（墙壁/木箱遮挡 + 踢泡轨迹 + 连环引爆传播）+ BFS 放泡逃生预检（零自杀）+ `~200ms` 延迟感知 + 4 套人格模板（`rusher`/`farmer`/`trickster`/`partner`）+ 非均匀反应抖动 + 延迟扎针与队友靠近省针等救 + 目标粘性防抽搐 + 单人合作探险自动配搭子 AI + 触发式 `emote`；
-  - **合作探险 PVE 升级**：露玉水团分 `chaser`/`flanker`/`harasser` 三分工并避火绕障；三章 Boss（盘龙铜灯兽/机关炉魁/潮玉龙君）带读招前摇（`boss_telegraph`）、半血狂暴闪避（`boss_enrage`）、差异化技能（预判灯火泡/十字封锁/召唤/滑行浪泡）与 4 组地图机关破防僵直联动（`boss_trigger_stun`）；
-  - **慢脑（可选免费大模型异步战术导演）**：纯 Go 标准库 OpenAI Chat Completions 兼容适配器，通过 `LH_AI_LLM_*` 环境变量一键接入本地免费 Ollama 或云端免费额度 API（智谱/Gemini/Groq/硅基流动/OpenRouter），独立 goroutine 非阻塞运行 + 3 次失败 30s 熔断兜底；`server-battle` 16/16 单测与生产全栈 E2E 9/9 全通。
-- [x] **生产模式跨仓真实全栈 E2E 全通（9/9 阶段）**：`python ./tools/e2e_fullstack_test.py` 在 `LH_ENV=production` 下启动真实编译双服，全部 9 个阶段断言 `E2E_ALL_PASSED`（含弱密钥拒启、CORS 204、未鉴权 401、0-P2W 红线、多端登录与 409 冲突、良心商业化全闭环、1 人秒开 AI 真实 WebSocket 糖泡皮肤 `1189`、2 人合作探险共鸣/DLC/`d48dead2` 机关与露玉水团/断线重连、自动签名结算与重启原子持久化，以及第 9 阶段书架切卷/1 小时试穿/四选一自选匣/85 折穿搭抄作业/搭子契约/全房烟花/双词缀朱金公开赛与 0-P2W WebSocket 实测）。
+  - **6 季自动轮换徽章回溯 + 周末杯 0 押注助威/冠军橱窗抄穿搭 + 15×13 自证残局工坊（双端+客户端全闭环）**：平台服 `/api/v1/season/{state,retro_target}`、`/api/v1/cup/{state,predict,showcase_register}`、`/api/v1/workshop/{list,save,play,like}`，独立战斗服 `workshop_puzzle` 模式与权威 `walls` / `bubbles_remaining` 快照，以及客户端 `LinghuBattleArenaView` 动态工坊墙体/0-P2W 染色座驾灵伴展示（纯净模式自动隐藏）与大厅三键直达。
+- [x] **Unity 7000.0.0a22 跨平台客户端批处理编译与自检全通**：3 大运行时底座 + `IPlatformService` + 主机手柄焦点预留 + UGUI `EventSystem` + 安全区 + `LinghuSocketBridge.jslib` WSS 桥接 + 触控 D-Pad/动作群 + 大厅全功能九宫格按钮全接线；真实 `Unity.exe -batchmode -nographics -quit` 退出码 **0**，`client/IntegrationReports/unity_batch_verification.json` 核验：`ok: true`、684 Sprites + 21 AudioClips 绑定、17/17 九宫格边框非零、49/49 `d48dead2` 帧绑定、**22/22 商城目录 `AssetKey` 100% 实图核验通过（覆盖全部 27 件商品）**、4/4 经典主角、2/2 糖泡皮肤、4/4 平台适配器、P2W/抽卡/强制插屏/周末杯对赌拦截/赛季永不绝版校验全部通过、含 `walls`/`puzzle_id`/`SeasonState`/`WorkshopList` 在内的 `JsonUtility` DTO 往返、`EventSystem` 存在与 `< 4 MiB` 首包全部通过。
+- [x] **拟人 PVE 双脑策略、全链路三档难度、离线拟人沙盒与 5 维度全栈优化（`server-battle/` + `server-platform/` + `client/` + `docs/PVE_AI_AND_FREE_LLM.md` + `docs/FIVE_DIMENSION_AUDIT_REPORT.md`）**：
+  - **快脑（20Hz 本地零延迟保底，0-P2W）**：时空危险场（墙壁/木箱遮挡 + 踢泡轨迹 + 分难度 `casual`/`normal`/`master` 链爆预判深度）+ BFS 放泡逃生预检与安全车道撤退（零自杀）+ `~200ms` 延迟感知 + 4 套人格模板（`rusher`/`farmer`/`trickster`/`partner`）+ 离线习惯教练（`ai_coach.go`）+ 踢泡防误炸队友与抢包山护送 + 延迟扎针与队友靠近省针等救 + 单人合作探险自动配搭子 AI + 触发式 `emote`/`ai_callout`；
+  - **全链路难度透传与离线拟人沙盒**：平台服 `lh_lobby` `/api/v1/rooms/create` → `/api/v1/rooms/start` → `server-battle` → WebSocket 快照与 `LinghuGameApp` 全链路打通 `bot_difficulty`；Unity `LinghuLocalSandbox.cs` 彻底升级为同构拟人快脑（含离线合作探险搭子 AI、追击避火水团与读招预警/狂暴首领）；
+  - **合作探险 PVE 与 5 维度工程加固**：双边拐角绕柱滑动、180° 严格对称地图与加权掉落（铜针上限 3）、同 Tick 火焰去重、非阻塞 WS 发送泵、60Hz 插值竞技场视图、分层音频与触控/焦点导航、URP + `SpriteAtlasV2` 合批、`workshop_puzzle` 与社区赛季接口；
+  - **慢脑（可选免费大模型异步战术导演）**：纯 Go 标准库 OpenAI Chat Completions 兼容适配器（`LH_AI_LLM_*` 一键接本地 Ollama/云端免费模型），独立 goroutine 非阻塞运行 + 3 次失败 30s 熔断兜底；`server-battle` 30/30 单测、`lh_lobby` 6/6 单测、`tools/test_free_llm_director.py` 3/3、生产全栈 E2E 9/9 及 Unity 7000.0.0a22 `VerifyOnly` 全部绿灯通过。
+- [x] **生产模式跨仓真实全栈 E2E 全通（10/10 阶段）**：`python ./tools/e2e_fullstack_test.py` 在 `LH_ENV=production` 下启动真实编译双服，全部 10 个阶段断言 `E2E_ALL_PASSED`（含弱密钥拒启、CORS 204、未鉴权 401、0-P2W 红线、多端登录与 409 冲突、良心商业化全闭环、1 人秒开拟人 AI 真实 WebSocket 糖泡皮肤 `1189`、2 人合作探险共鸣/DLC/`d48dead2` 机关与露玉水团/断线重连、自动签名结算与重启原子持久化、第 9 阶段书架切卷/1 小时试穿/四选一自选匣/85 折穿搭抄作业/搭子契约/全房烟花/双词缀朱金公开赛与 0-P2W WebSocket 实测，以及第 10 阶段 6 季轮换回溯、周末杯 0 押注助威/冠军橱窗登记、与 15×13 残局工坊自证通关经 HMAC 结算自动发布及挑战者通关点赞全链路）。
 
 ## 3. 换电脑一键接续步骤
 

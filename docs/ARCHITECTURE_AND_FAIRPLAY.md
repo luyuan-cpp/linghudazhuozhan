@@ -53,7 +53,11 @@
     - **同心搭子/金兰契约（`pact_sworn_bond`，1 人买双人用）**：同队互救水泡触发专属 `bond_rescue` 合体救援演出（0 数值）；
     - **全房同乐庆功烟花（`item_celebration_firework`）**：房内/局内燃放全房沾喜气领外观币（个人周上限 300 铜钱防蹲点刷币，单局上限 5 发防遮挡）；
     - **2 元朱金公开战帖（`item_golden_duel_scroll`）**：开局成功才实扣（流局零损），大厅金色横幅置顶与公开围观标记（0 数值、0 对赌）。
-  - **竞技清晰模式（`competitive_clarity_mode`）**：客户端一键切换并云同步，确保大型外观与灵伴绝不遮挡 15×13 格子走位与水泡判定视野。
+  - **竞技清晰模式（`competitive_clarity_mode`）**：客户端一键切换并云同步，确保大型外观、染色、座驾与灵伴绝不遮挡 15×13 格子走位与水泡判定视野。
+  - **零 FOMO 长线耐玩与自发社区裂变（全栈闭环）**：
+    - **6 季自动轮换与往期徽章回溯（`/api/v1/season/state` & `/api/v1/season/retro_target`）**：每 28 天确定性自动轮换主题词缀与徽章（单季 12 分封顶，溢出积分自动回溯解锁任意未拥有往期徽章，绝不绝版、绝不催肝）；
+    - **周末道场杯 0 押注助威与冠军橱窗抄穿搭（`/api/v1/cup/state`、`/api/v1/cup/predict`、`/api/v1/cup/showcase_register`）**：双端硬锁 `stake_cost == 0 && gambling == false`，冠军可登记 `LH1:...` 穿搭码供全服免费 1 小时试穿或 85 折缺件补齐；
+    - **15×13 自证残局工坊（`/api/v1/workshop/{list,save,play,like}` + `server-battle` `workshop_puzzle`）**：作者必须亲手通过权威战斗服通关验证后才自动发布（任何修改即递增 `spec_revision` 回退草稿，杜绝无解烂图），零数值工坊地砖皮肤 `workshop_tile_wealth_temple` 仅作氛围装饰，残局不产金币/经验防通胀。
 
 ---
 

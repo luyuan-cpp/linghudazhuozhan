@@ -5,8 +5,10 @@
 泡泡竞技是 **20Hz（每 50ms 一帧）15×13 格实时动作模拟**：
 - **快脑（本地确定性引擎，零网络延迟、100% 离线可用）**：位于 `server-battle/internal/sim/ai_humanlike.go` 与 `coop_pve.go`。
   - **时空危险场 `computeBlastFieldLocked`**：精确计算墙壁/木箱遮挡、滑动踢泡落点、连环引爆引信传播，彻底根治瞎躲或死胡同自杀（放泡前做 BFS 逃生预检）。
-  - **去机器感微操**：开局热身延迟、右偏反应抖动（`160–380ms`）、`~200ms` 延迟感知（不读当前帧按键）、目标粘性防抽搐、**延迟扎针 + 队友靠近时省针等救**、偶发停顿假动作与触发式 `emote` 表情。
-  - **4 套人格模板**：`rusher`（莽夫压迫）/ `farmer`（发育老六）/ `trickster`（拉扯老油条）/ `partner`（单人合作探险自动配搭子，优先救人、踩机关破 Boss、让道具给人类）。
+  - **去机器感微操**：开局热身延迟、右偏反应抖动（`160–380ms`）、`~200ms` 延迟感知（不读当前帧按键）、目标粘性防抽搐、**延迟扎针 + 队友靠近时省针等救**、偶发停顿假动作、放泡后安全车道撤退、踢泡防误炸队友与触发式 `emote`/`ai_callout`。
+  - **三档 0-P2W 拟人难度（全链路透传 `bot_difficulty`）**：支持 `casual`（陪练：1 跳连环视野、更慢反应与更高次优率，玩家可用连环泡轻松阴到）、`normal`（常规：2 跳连环视野 + 拐角/双泡封路 + 心流防挫败微调）、`master`（宗师：完整连环视野 + 快速逼位），由 `LinghuGameApp` / 平台服 `lh_lobby` `/api/v1/rooms/create` 透传至 `server-battle` 与快照，三档基础战斗数值与人类完全一致。
+  - **离线习惯教练（`ai_coach.go`）与离线拟人沙盒（`LinghuLocalSandbox.cs`）**：战斗服每 12s 根据人类走位与放泡习惯自动适应对手风格（外部 LLM 刚下发指令时自动礼让）；Unity 离线演武与离线合作探险同样内置同构拟人快脑（含 AI 搭子救援/踩机关破招、小怪分工避火、首领读招预警与狂暴），断网离线也不再是机械转圈。
+  - **4 套人格模板**：`rusher`（莽夫压迫）/ `farmer`（发育老六）/ `trickster`（拉扯老油条）/ `partner`（单人合作探险自动配搭子，优先救人、踩机关破 Boss、让道具给人类，抢包山支持 `escort_bun` 护送）。
   - **合作探险 PVE 博弈**：小怪分 `chaser` / `flanker`（提前 2 格包抄）/ `harasser`（施压被困玩家）且会绕开即爆火线；三章 Boss（盘龙铜灯兽 / 机关炉魁 / 潮玉龙君）带清晰读招前摇（`boss_telegraph`）、半血狂暴躲泡阵（`boss_enrage`）与地图 4 组机关破防联动（`boss_trigger_stun`）。
 - **慢脑（可选免费大模型异步战术导演，非阻塞）**：位于 `server-battle/internal/ai/llm_director.go`。
   - 每 `8s`（可配 `4–60s`）在独立 goroutine 发送 ~150 tokens 极简战局摘要给任意 **OpenAI Chat Completions 兼容免费大模型**，动态调整 AI 人格偏置、Boss 战术风格、拟人 `emote` 与简短道家新春台词（`ai_callout`）。

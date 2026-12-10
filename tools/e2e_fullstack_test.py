@@ -168,7 +168,7 @@ def main() -> None:
                 timeout=5,
             )
             assert bad.returncode != 0, f"{name} must reject weak secret in production"
-        print("[PASS 1/9] Production weak-secret startup gate enforced on both servers")
+        print("[PASS 1/10] Production weak-secret startup gate enforced on both servers")
 
         battle_port = find_free_port()
         lobby_port = find_free_port()
@@ -203,7 +203,7 @@ def main() -> None:
         assert code == 204 and hdrs.get("Access-Control-Allow-Origin") == "*", f"CORS battle failed: {code} {hdrs}"
         code, _, _ = http_req(lobby_url + "/api/v1/profile")
         assert code == 401, f"Expected 401 on unauth profile, got {code}"
-        print("[PASS 2/9] CORS preflight (204) and unauthenticated 401 verified")
+        print("[PASS 2/10] CORS preflight (204) and unauthenticated 401 verified")
 
         # Stage 3: Fair-Play catalog invariants
         code, _, raw = http_req(lobby_url + "/api/v1/catalog")
@@ -214,7 +214,7 @@ def main() -> None:
         assert len(cat["heroes"]) == 4 and all(h["free_unlock"] and h["combat_bonus"] == 0 for h in cat["heroes"])
         assert all(it["combat_bonus"] == 0 and not it["is_gacha"] for it in cat["shop_items"])
         assert all(tp["never_expires"] and tp["combat_bonus"] == 0 for tp in cat["travel_pass"])
-        print("[PASS 3/9] Fair-Play 0-P2W/0-gacha/never-expiring catalog invariants verified")
+        print("[PASS 3/10] Fair-Play 0-P2W/0-gacha/never-expiring catalog invariants verified")
 
         # Stage 4: Multi-platform auth & cloud save 409 conflict
         code, _, raw = http_req(lobby_url + "/api/v1/auth/login", "POST", {"user_id": "p_steam", "nickname": "关云长", "platform": "pc_steam"})
@@ -228,7 +228,7 @@ def main() -> None:
 
         code, _, _ = http_req(lobby_url + "/api/v1/profile/save", "POST", {"expected_version": 99, "selected_hero_id": "zhao_yun"}, auth_a)
         assert code == 409, f"Expected 409 cloud save conflict, got {code}"
-        print("[PASS 4/9] Multi-platform auth & versioned cloud save 409 conflict verified")
+        print("[PASS 4/10] Multi-platform auth & versioned cloud save 409 conflict verified")
 
         # Stage 5: Tiered conscientious monetization
         code, _, raw = http_req(lobby_url + "/api/v1/shop/purchase", "POST", {"receipt_id": "rc_res", "item_id": "resonance_spring_wealth_hall"}, auth_a)
@@ -269,19 +269,24 @@ def main() -> None:
             "expected_version": 1, "selected_hero_id": "lin_chong", "equipped_bubble": "bubble_1445"
         }, auth_b)
         assert code == 200
-        print("[PASS 5/9] Tiered monetization (0-P2W/bundle/gift/ad-free-skip/never-expiring pass/reservoir) verified")
+        print("[PASS 5/10] Tiered monetization (0-P2W/bundle/gift/ad-free-skip/never-expiring pass/reservoir) verified")
 
-        # Stage 6: 1-player solo instant start with AI bot over real WebSocket
-        code, _, raw = http_req(lobby_url + "/api/v1/rooms/create", "POST", {"mode": "classic_pvp", "affix": "chain_fire"}, auth_a)
+        # Stage 6: 1-player solo instant start with human-like AI bot & bot_difficulty pass-through over real WebSocket
+        code, _, raw = http_req(lobby_url + "/api/v1/rooms/create", "POST", {"mode": "classic_pvp", "affix": "chain_fire", "bot_difficulty": "casual"}, auth_a)
         assert code == 200
-        solo_room = json.loads(raw)["room"]["room_id"]
+        solo_room_obj = json.loads(raw)["room"]
+        assert solo_room_obj["bot_difficulty"] == "casual"
+        solo_room = solo_room_obj["room_id"]
         code, _, raw = http_req(lobby_url + "/api/v1/rooms/start", "POST", {"room_id": solo_room}, auth_a)
         assert code == 200
         solo_start = json.loads(raw)
+        assert solo_start["bot_difficulty"] == "casual"
         q = urllib.parse.urlencode({"room_id": solo_room, "ticket": solo_start["ticket"]})
         ws_solo = MiniWSClient("127.0.0.1", battle_port, f"/ws?{q}")
         snap = ws_solo.recv_json()
-        assert snap["room_id"] == solo_room and len(snap["players"]) == 2 and any(p["is_bot"] for p in snap["players"])
+        assert snap["room_id"] == solo_room and snap["bot_difficulty"] == "casual" and len(snap["players"]) == 2
+        bot_players = [p for p in snap["players"] if p["is_bot"]]
+        assert len(bot_players) == 1 and bot_players[0]["nickname"] != "灵葫演武傀儡"
         ws_solo.send_json({"cmd": "place_bubble", "seq": 1})
         ws_solo.send_json({"cmd": "move", "dir": "E", "seq": 2})
         saw_bubble = False
@@ -294,7 +299,7 @@ def main() -> None:
         assert saw_bubble, "Expected placed bubble with cosmetic skin 1189 in real WS snapshot"
         ws_solo.send_json({"cmd": "resign", "seq": 3})
         ws_solo.close()
-        print("[PASS 6/9] 1-player solo instant-start + AI bot + real WebSocket bubble skin 1189 verified")
+        print("[PASS 6/10] 1-player solo instant-start + AI bot + real WebSocket bubble skin 1189 verified")
 
         # Stage 7: 2-player co-op expedition with Team Resonance + Host-Shared DLC + WS reconnect + settlement
         code, _, raw = http_req(lobby_url + "/api/v1/rooms/create", "POST", {"mode": "coop_expedition", "affix": "treasure_drop"}, auth_a)
@@ -335,7 +340,7 @@ def main() -> None:
         assert got_over, "Expected match_over over WebSocket"
         ws_a.close()
         ws_b2.close()
-        print("[PASS 7/9] 2-player co-op expedition, shared resonance/DLC, d48dead2 triggers/slime & WS reconnect verified")
+        print("[PASS 7/10] 2-player co-op expedition, shared resonance/DLC, d48dead2 triggers/slime & WS reconnect verified")
 
         # Stage 8: Wait for automatic HMAC settlement callback, verify idempotency & restart atomic persistence
         time.sleep(0.5)
@@ -360,7 +365,7 @@ def main() -> None:
         code, _, raw = http_req(lobby_url + "/api/v1/auth/login", "POST", {"user_id": "p_steam", "platform": "pc_steam"})
         prof_after = json.loads(raw)["profile"]
         assert prof_after["pass_xp"] == prof_before["pass_xp"] and "bubble_1189" in prof_after["owned_items"]
-        print("[PASS 8/9] Signed settlement callback, duplicate idempotency & atomic restart persistence verified")
+        print("[PASS 8/10] Signed settlement callback, duplicate idempotency & atomic restart persistence verified")
 
         # Stage 9: Extended fair-play features (bookshelf, 1h trial, 4-in-1 choice box, OOTD 85% copy,
         # sworn pact, party pass dual-affix golden duel room, firework cap, PVE-only revive, chapter 2 Friend Pass)
@@ -430,7 +435,93 @@ def main() -> None:
         ws_ph.send_json({"cmd": "cast_firework", "seq": 1})
         ws_ph.send_json({"cmd": "resign", "seq": 2})
         ws_ph.close()
-        print("[PASS 9/9] Extended fair-play bookshelf, 1h trial, choice box, OOTD 85% copy, pact, firework, dual-affix golden duel & 0-P2W WS verified")
+        print("[PASS 9/10] Extended fair-play bookshelf, 1h trial, choice box, OOTD 85% copy, pact, firework, dual-affix golden duel & 0-P2W WS verified")
+
+        # Stage 10: Auto-cycling Season + Retro Badge, Weekend Cup 0-Stake Prediction + Champion Showcase OOTD,
+        # and 15x13 Self-Verified UGC Puzzle Workshop over real WebSocket + HMAC auto-publish settlement
+        code, _, raw = http_req(lobby_url + "/api/v1/season/state", "GET", None, auth_ph)
+        assert code == 200
+        season_st = json.loads(raw)
+        assert season_st["active_season"]["never_expires"] is True and len(season_st["seasons"]) == 6
+        code, _, raw = http_req(lobby_url + "/api/v1/season/retro_target", "POST", {"season_id": "s2_clockwork_kiln"}, auth_ph)
+        assert code == 200 and json.loads(raw)["retro_target_season_id"] == "s2_clockwork_kiln"
+
+        # Weekend Cup 0-stake free prediction + Champion Showcase OOTD register
+        code, _, raw = http_req(lobby_url + "/api/v1/cup/state", "GET", None, auth_ph)
+        assert code == 200
+        cup_st = json.loads(raw)
+        assert cup_st["zero_gambling"] is True and len(cup_st["matches"]) >= 3 and len(cup_st["champions"]) >= 2
+        m0 = cup_st["matches"][0]
+        code, _, raw = http_req(lobby_url + "/api/v1/cup/predict", "POST", {"match_id": m0["match_id"], "picked_team": m0["team_a"]}, auth_ph)
+        assert code == 200 and json.loads(raw)["stake_cost"] == 0 and json.loads(raw)["gambling"] is False
+        code, _, raw = http_req(lobby_url + "/api/v1/cup/showcase_register", "POST", {"tagline": "E2E冠军零数值穿搭"}, auth_ph)
+        assert code == 200 and json.loads(raw)["entry"]["outfit_code"].startswith("LH1:")
+
+        # Self-Verified UGC Puzzle Workshop: buy 0-P2W tile skin -> save draft -> non-author 403 -> author self-verify via WS -> auto-publish -> challenger clear & like
+        code, _, raw = http_req(lobby_url + "/api/v1/auth/login", "POST", {"user_id": "p_maker", "nickname": "机关残局师", "platform": "pc_steam"})
+        assert code == 200
+        auth_mk = {"Authorization": "Bearer " + json.loads(raw)["token"]}
+        code, _, _ = http_req(lobby_url + "/api/v1/shop/purchase", "POST", {"receipt_id": "rc_ws_tile", "item_id": "workshop_tile_wealth_temple"}, auth_mk)
+        assert code == 200
+        code, _, raw = http_req(lobby_url + "/api/v1/workshop/save", "POST", {
+            "title": "一泡破双局E2E",
+            "hint": "起点放泡后向下躲避即可破箱通关",
+            "tile_theme": "workshop_tile_wealth_temple",
+            "bubble_limit": 3,
+            "crates": [{"x": 2, "y": 1}],
+            "walls": [{"x": 4, "y": 2}],
+        }, auth_mk)
+        assert code == 200
+        puz = json.loads(raw)["puzzle"]
+        pid = puz["puzzle_id"]
+        assert puz["status"] == "draft"
+
+        # Non-author cannot play draft puzzle before author clears it
+        code, _, _ = http_req(lobby_url + "/api/v1/workshop/play", "POST", {"puzzle_id": pid, "is_author_verify": False}, auth_pg)
+        assert code == 403, f"Expected 403 on unpublished draft, got {code}"
+
+        def clear_puzzle_over_ws(auth_hdr: dict, is_verify: bool) -> None:
+            c, _, r = http_req(lobby_url + "/api/v1/workshop/play", "POST", {"puzzle_id": pid, "is_author_verify": is_verify}, auth_hdr)
+            assert c == 200, f"workshop play failed: {c} {r}"
+            pr = json.loads(r)
+            ws_p = MiniWSClient("127.0.0.1", battle_port, "/ws?" + urllib.parse.urlencode({"room_id": pr["room_id"], "ticket": pr["ticket"]}))
+            try:
+                first = ws_p.recv_json()
+                assert first["mode"] == "workshop_puzzle" and first["puzzle_id"] == pid
+                assert first["workshop_tile_theme"] == "workshop_tile_wealth_temple" and first["bubbles_remaining"] == 3
+                wall_set = {(w["x"], w["y"]) for w in first.get("walls", [])}
+                assert (4, 2) in wall_set and (2, 2) not in wall_set, f"Unexpected authoritative walls: {wall_set}"
+                ws_p.send_json({"cmd": "place_bubble", "seq": 1})
+                ws_p.send_json({"cmd": "move", "dir": "S", "seq": 2})
+                stopped = False
+                won = False
+                deadline = time.time() + 6.0
+                while time.time() < deadline:
+                    sn = ws_p.recv_json()
+                    if not stopped and sn.get("players") and sn["players"][0]["y"] >= 4.2:
+                        ws_p.send_json({"cmd": "stop", "seq": 3})
+                        stopped = True
+                    if sn.get("type") == "match_over" or sn.get("phase") == "finished":
+                        assert sn.get("winner_team") == 1, f"Puzzle did not win: {sn}"
+                        won = True
+                        break
+                assert won, "Workshop puzzle did not finish within 6s"
+            finally:
+                ws_p.close()
+
+        clear_puzzle_over_ws(auth_mk, is_verify=True)
+        time.sleep(0.4)
+        code, _, raw = http_req(lobby_url + "/api/v1/workshop/list", "GET", None, auth_pg)
+        assert code == 200
+        published = [x for x in json.loads(raw)["puzzles"] if x["puzzle_id"] == pid]
+        assert len(published) == 1 and published[0]["status"] == "published", f"Expected auto-published puzzle: {raw}"
+
+        # Challenger clears published puzzle and likes it
+        clear_puzzle_over_ws(auth_pg, is_verify=False)
+        time.sleep(0.4)
+        code, _, raw = http_req(lobby_url + "/api/v1/workshop/like", "POST", {"puzzle_id": pid}, auth_pg)
+        assert code == 200 and json.loads(raw)["likes"] == 1
+        print("[PASS 10/10] Auto-cycling Season Retro, 0-stake Cup + Champion Showcase, and Self-Verified UGC Workshop WS auto-publish verified")
         print("E2E_ALL_PASSED")
     finally:
         for p in procs:
