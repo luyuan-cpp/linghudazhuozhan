@@ -4,6 +4,7 @@ import functools
 import hashlib
 import http.server
 import json
+import re
 from pathlib import Path
 import threading
 import urllib.request
@@ -14,6 +15,31 @@ LIMIT = 4 * 1024 * 1024
 
 
 class WebHandler(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *args, cdn, **kwargs):
+        self.cdn = cdn
+        super().__init__(*args, **kwargs)
+
+    def send_head(self):
+        path = urllib.parse.urlsplit(self.path).path
+        if not path.startswith("/cdn/themes/"):
+            return super().send_head()
+        # Serve only published city archives and catalogs, never list or traverse the CDN.
+        rel = path[len("/cdn/themes/"):]
+        if (rel not in ("city_pack_catalog.json", "theme_catalog.json") and not
+                re.fullmatch(r"[0-9a-f]{64}/pack_[a-z0-9_]+_city_[a-z0-9_]+\.zip", rel)):
+            self.send_error(404)
+            return None
+        file = (self.cdn / rel).resolve()
+        if not file.is_relative_to(self.cdn) or not file.is_file():
+            self.send_error(404)
+            return None
+        stream = file.open("rb")
+        self.send_response(200)
+        self.send_header("Content-Type", self.guess_type(str(file)))
+        self.send_header("Content-Length", str(file.stat().st_size))
+        self.end_headers()
+        return stream
+
     def log_message(self, *args):
         pass
 
@@ -34,9 +60,9 @@ class WebHandler(http.server.SimpleHTTPRequestHandler):
         return super().guess_type(path)
 
 
-def server(folder, port=0):
+def server(folder, port=0, cdn=ROOT / 'cdn-dist/themes'):
     return http.server.ThreadingHTTPServer(("127.0.0.1", port),
-            functools.partial(WebHandler, directory=str(folder)))
+            functools.partial(WebHandler, directory=str(folder), cdn=cdn.resolve()))
 
 
 def verify(folder):

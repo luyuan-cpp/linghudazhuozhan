@@ -1,8 +1,11 @@
 from pathlib import Path
 import tempfile
 import unittest
+import threading
+import urllib.error
+import urllib.request
 
-from verify_webgl import LIMIT, verify
+from verify_webgl import LIMIT, server, verify
 
 
 class WebGLDistribution(unittest.TestCase):
@@ -23,6 +26,34 @@ class WebGLDistribution(unittest.TestCase):
         self.assertEqual(len(result["files"]), 5)
         (self.root / "large.asset").write_bytes(b"x" * LIMIT)
         self.assertFalse(verify(self.root)["under_limit"])
+
+    def test_city_cdn_is_separate_and_allowlisted(self):
+        cdn = self.root / "city-fixture"
+        sha = "a" * 64
+        (cdn / sha).mkdir(parents=True)
+        name = f"{sha}/pack_dao_q_city_exploration.zip"
+        (cdn / name).write_bytes(b"only-on-demand")
+        (cdn / "city_pack_catalog.json").write_text("{}")
+        (cdn / "private.txt").write_bytes(b"private")
+        with server(self.root / "Build", cdn=cdn) as httpd:
+            worker = threading.Thread(target=httpd.serve_forever, daemon=True)
+            worker.start()
+            try:
+                url = f"http://127.0.0.1:{httpd.server_port}/cdn/themes/"
+                with urllib.request.urlopen(url + name, timeout=3) as reply:
+                    self.assertEqual(reply.read(), b"only-on-demand")
+                    self.assertEqual(reply.headers["Content-Length"], "14")
+                with urllib.request.urlopen(url + "city_pack_catalog.json", timeout=3) as reply:
+                    self.assertEqual(reply.read(), b"{}")
+                for rel in ("", sha + "/", "private.txt", "%2e%2e/index.html",
+                            name.replace("exploration", "pig"), sha + "/pack_theme_dao_q.zip"):
+                    with self.assertRaises(urllib.error.HTTPError) as exc:
+                        urllib.request.urlopen(url + rel, timeout=3)
+                    exc.exception.close()
+                    self.assertEqual(exc.exception.code, 404)
+            finally:
+                httpd.shutdown()
+                worker.join()
 
     def test_broken_export(self):
         (self.root / "Build/demo.wasm.br").unlink()
