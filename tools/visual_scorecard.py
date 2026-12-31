@@ -17,6 +17,9 @@ SCREENS = {
     "battle_hud": ("战斗", "02_battle_arena_hud"),
     "settlement": ("结算", "03_settlement_modal"),
     "feature_modal": ("试用", "04_feature_modal"),
+    "city_consent": ("探险下载确认", "05_city_consent"),
+    "city_connecting": ("探险下载连接", "06_city_connecting"),
+    "city_retry": ("探险下载失败与重试", "07_city_retry"),
 }
 # Fixed native-size regions from slice_commercial_ui_1to1. Never optimize the
 # screenshot offset for a lower error. Skip portraits, labels and dynamic slots.
@@ -107,7 +110,7 @@ def compare(base, output):
     folder = base / "art/commercial-1to1/unity-captures"
     report = load_json(folder / "fidelity_capture_report.json")
     verification = load_json(base / "client/IntegrationReports/unity_batch_verification.json")
-    if not report["ok"] or not verification["ok"] or len(report["screenshots"]) != 4:
+    if not report["ok"] or not verification["ok"] or len(report["screenshots"]) != len(SCREENS):
         raise ValueError("Unity batch did not pass")
     results = {}
     output.mkdir(parents=True,exist_ok=True)
@@ -122,7 +125,8 @@ figure{margin:0}img{width:100%;display:block}a{color:#91dac9}small{color:#b7d8cf
         shot = folder / (stem + "_1920x1080.png")
         if shot.name not in [Path(p).name for p in report["screenshots"]]:
             raise ValueError("unlisted capture")
-        master, result = measure(screen, shot)
+        # The three city states share the approved feature modal and its exact static samples.
+        master, result = measure("feature_modal" if screen.startswith("city_") else screen, shot)
         results[screen] = result
         samples = result["samples"]
         count = sum(s["pixels"] for s in samples)
