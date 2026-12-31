@@ -35,7 +35,7 @@ class WebHandler(http.server.SimpleHTTPRequestHandler):
         # Serve only published city archives and catalogs, never list or traverse the CDN.
         rel = path[len("/cdn/themes/"):]
         if (rel not in ("city_pack_catalog.json", "theme_catalog.json") and not
-                re.fullmatch(r"[0-9a-f]{64}/pack_[a-z0-9_]+_city_[a-z0-9_]+\.zip", rel)):
+                re.fullmatch(r"[0-9a-f]{64}/pack_[a-z0-9_]+_(?:city|feature)_[a-z0-9_]+\.zip", rel)):
             self.send_error(404)
             return None
         file = (self.cdn / rel).resolve()
@@ -88,7 +88,7 @@ def verify(folder):
             raise ValueError(f"missing, stale or ambiguous build file: {suffix}")
     if (folder / "town.json").exists():
         manifest = json.loads((folder / "town.json").read_text(encoding="utf-8"))
-        required = {"town.woff", "town.js", "online.js", "cities.js",
+        required = {"town.woff", "town.js", "view.js", "online.js", "cities.js",
                     *manifest["art"].values(), *manifest["sounds"].values()}
         included = {f.relative_to(folder).as_posix() for f in files}
         if not required <= included or any(f.endswith(".zip") for f in included):

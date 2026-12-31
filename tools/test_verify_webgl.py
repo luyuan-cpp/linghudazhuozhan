@@ -84,7 +84,7 @@ class WebGLDistribution(unittest.TestCase):
         (self.root / "town.json").write_text('{"art":{"town":"image.webp"},"sounds":{}}')
         with self.assertRaisesRegex(ValueError, "Incomplete"):
             verify(self.root)
-        for name in ("town.woff", "town.js", "cities.js", "online.js", "image.webp"):
+        for name in ("town.woff", "town.js", "view.js", "cities.js", "online.js", "image.webp"):
             (self.root / name).write_bytes(b"test")
         self.assertTrue(verify(self.root)["under_limit"])
         (self.root / "pig.zip").write_bytes(b"city")

@@ -66,7 +66,7 @@ def assemble(dest):
             raise ValueError("Unity sources changed. Rebuild the town player.")
     encoder()
     shutil.copytree(PROJECT / "Town/Build", dest / "Build")
-    entries = ["index.html", "town.js", "cities.js", "online.js"]
+    entries = ["index.html", "town.js", "view.js", "cities.js", "online.js"]
     for name in entries:
         shutil.copy2(SRC / name, dest / name)
     run(["node", str(SRC / "encode.cjs"), str(ROOT / "art/runtime"), str(dest),
