@@ -24,6 +24,16 @@ def probe(editor, project):
     good = archive.read_bytes()
     if hashlib.sha256(good).hexdigest() != entry["sha256"] or len(good) != entry["bytes"]:
         raise ValueError("rebuild the local archives")
+    extra = {}
+    for name in ("desert", "pig"):
+        item = next(c for c in cities if c["theme"] == theme and c["city_id"] == name)
+        path = (catalog.parent / item["url"]).resolve()
+        if not path.is_relative_to(catalog.parent.resolve()):
+            raise ValueError("invalid city path")
+        content = path.read_bytes()
+        if hashlib.sha256(content).hexdigest() != item["sha256"]:
+            raise ValueError("invalid city package")
+        extra["/" + item["url"]] = content
     events = []
 
     class Fixture(http.server.BaseHTTPRequestHandler):
@@ -35,6 +45,8 @@ def probe(editor, project):
             events.append(self.path)
             if self.path == path:
                 data = good
+            elif self.path in extra:
+                data = extra[self.path]
             elif self.path == "/damaged" + path:
                 data = bytes([good[0] ^ 1]) + good[1:]
             elif self.path == "/truncated" + path:
@@ -73,7 +85,7 @@ def probe(editor, project):
             print(line)
     faults = ["/" + f + "/" + entry["url"] for f in ("missing", "truncated", "damaged")]
     if (proc.returncode != 0 or "CITY_PROBE_PASS" not in lines or
-            events[-4:] != faults + ["/" + entry["url"]] or len(events) not in (4, 5)):
+            events[-6:] != faults + ["/" + entry["url"], *extra] or len(events) not in (6, 7)):
         raise SystemExit(f"City gate failed. HTTP events {events}, see {log}")
 
 
