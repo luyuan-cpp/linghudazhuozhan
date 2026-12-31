@@ -71,7 +71,8 @@
 
 ---
 
-## 五、作图与工程分工规范
+## 五、 本地 Codex 生图
 
-- 架构、协议、服务端/客户端代码、资源接入、编译与自动化测试全部由 Gemini 完成。
-- 后续新增/修补 UI 与美术优先调用本机多 Key 轮换脚本 `%LOCALAPPDATA%\DaoGameImageApi\Invoke-ImageApi.ps1`（锁定 `gpt-image-2.6-sunburst` + `max` 最高画质，实际传入 `F:\work\image` 道家 Q 版参照原图并自然融入春节招财元素，每次汇报四项来源与 `.generation.json` 回执；严禁提交任何明文 Key）；仅当全部 Key 不可用（返回 `fallback: "CODEX"`）时交由 Codex 纯作图切图。
+仅使用本机已登录 Codex 通道和完整规范第九节规定的最高规格。生图脚本必须带 -ForceCodexFallback，禁止使用外部图片 API Key。无法核实实际模型、画质或尺寸时停止生图并交接，不把请求参数当作调用证明。
+
+工程与编译测试由 Codex 负责。商业化新增验收条件见 [完整规范第五节](../README.md)。

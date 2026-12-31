@@ -36,7 +36,6 @@ pwsh ./tools/dev_stack.ps1
 | 免费平台 | `LH_AI_LLM_ENDPOINT` | 推荐免费模型 `LH_AI_LLM_MODEL` |
 |---|---|---|
 | 智谱 BigModel（免费版） | `https://open.bigmodel.cn/api/paas/v4/chat/completions` | `glm-4-flash` |
-| Google Gemini（免费层） | `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions` | `gemini-2.5-flash` |
 | Groq（极速免费层） | `https://api.groq.com/openai/v1/chat/completions` | `llama-3.1-8b-instant` |
 | 硅基流动 SiliconFlow | `https://api.siliconflow.cn/v1/chat/completions` | `Qwen/Qwen2.5-7B-Instruct` |
 | OpenRouter（`:free` 路由） | `https://openrouter.ai/api/v1/chat/completions` | 任选带 `:free` 后缀模型 |

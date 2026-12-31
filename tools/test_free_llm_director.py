@@ -5,7 +5,7 @@ Usage:
   1) Offline self-check (starts a local mock OpenAI-compatible free LLM server + real lh-battle):
        python ./tools/test_free_llm_director.py
 
-  2) Live free LLM probe (Ollama / Zhipu GLM-4-Flash / Gemini Free / Groq / SiliconFlow / OpenRouter):
+  2) Live free LLM probe (Ollama / Zhipu GLM-4-Flash / Groq / SiliconFlow / OpenRouter):
        $env:LH_AI_LLM_ENDPOINT = "http://127.0.0.1:11434/v1/chat/completions"
        $env:LH_AI_LLM_MODEL    = "qwen2.5:3b"
        python ./tools/test_free_llm_director.py --live
