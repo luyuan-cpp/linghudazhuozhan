@@ -1,0 +1,176 @@
+{
+  "WeChatPreview": {
+    "mode": "preview",
+    "sdk_compiled": false,
+    "limit_bytes": 4194304,
+    "sources_bytes": {
+      "main": 2705660,
+      "battle": 2408111,
+      "desert": 65716,
+      "pig": 64239,
+      "exploration": 2718364
+    },
+    "file_count": 83,
+    "code": [
+      {
+        "file": "assets.js",
+        "package": "main",
+        "bytes": 4577,
+        "sha256": "3b570a180dcc44d86ee6aa16ef27d23729b3ca4e0f7255b4d8c571354e23dcd4"
+      },
+      {
+        "file": "battle/game.js",
+        "package": "battle",
+        "bytes": 35,
+        "sha256": "73d1d3641981034710f32b9805900bd350429e6234f03ed440b3d95ac47ab31b"
+      },
+      {
+        "file": "channel.js",
+        "package": "main",
+        "bytes": 4872,
+        "sha256": "1779bb4dd759c102e433d579ac6a27f4f8f611a542b0dca79d744991d100b7c7"
+      },
+      {
+        "file": "desert/game.js",
+        "package": "desert",
+        "bytes": 65,
+        "sha256": "e8bbbf625223df33e66b03a35d0f4949a7cf83257a815546442edeb7e125a6ad"
+      },
+      {
+        "file": "exploration/game.js",
+        "package": "exploration",
+        "bytes": 65,
+        "sha256": "e8bbbf625223df33e66b03a35d0f4949a7cf83257a815546442edeb7e125a6ad"
+      },
+      {
+        "file": "game.js",
+        "package": "main",
+        "bytes": 212,
+        "sha256": "36b92e516c5ca4ca1cd9b468b16011995c2152cf6156180f87aeb71cb75b411f"
+      },
+      {
+        "file": "game.json",
+        "package": "main",
+        "bytes": 194,
+        "sha256": "0a0663c9db00fa511d7e6e764790c50815be85086bff6ed89e92e503cca80c29"
+      },
+      {
+        "file": "identity.js",
+        "package": "main",
+        "bytes": 567,
+        "sha256": "360bf22bb93aee4bb0a12c2c7befd1355596abce678cd868109613ef41191069"
+      },
+      {
+        "file": "pig/game.js",
+        "package": "pig",
+        "bytes": 65,
+        "sha256": "e8bbbf625223df33e66b03a35d0f4949a7cf83257a815546442edeb7e125a6ad"
+      },
+      {
+        "file": "project.config.json",
+        "package": "main",
+        "bytes": 119,
+        "sha256": "3362bb3b6fb0277235a55f08f349d2479f86d26be38b003cfb87c9a2462b8faa"
+      },
+      {
+        "file": "runtime.js",
+        "package": "main",
+        "bytes": 4582,
+        "sha256": "ec1215ed4ec842301f9ef77d132d3f4c999158f3c16a0ee3b026eb767185fd54"
+      },
+      {
+        "file": "view.js",
+        "package": "main",
+        "bytes": 15548,
+        "sha256": "cfb53f8e38f4e7755cfddec4dd0752b7f5c745869725709b17db8b5f3cccf4dc"
+      }
+    ]
+  },
+  "DouyinPreview": {
+    "mode": "preview",
+    "sdk_compiled": false,
+    "limit_bytes": 4194304,
+    "sources_bytes": {
+      "main": 2705660,
+      "battle": 2408111,
+      "desert": 65716,
+      "pig": 64239,
+      "exploration": 2718364
+    },
+    "file_count": 83,
+    "code": [
+      {
+        "file": "assets.js",
+        "package": "main",
+        "bytes": 4577,
+        "sha256": "3b570a180dcc44d86ee6aa16ef27d23729b3ca4e0f7255b4d8c571354e23dcd4"
+      },
+      {
+        "file": "battle/game.js",
+        "package": "battle",
+        "bytes": 35,
+        "sha256": "73d1d3641981034710f32b9805900bd350429e6234f03ed440b3d95ac47ab31b"
+      },
+      {
+        "file": "channel.js",
+        "package": "main",
+        "bytes": 4872,
+        "sha256": "1779bb4dd759c102e433d579ac6a27f4f8f611a542b0dca79d744991d100b7c7"
+      },
+      {
+        "file": "desert/game.js",
+        "package": "desert",
+        "bytes": 65,
+        "sha256": "e8bbbf625223df33e66b03a35d0f4949a7cf83257a815546442edeb7e125a6ad"
+      },
+      {
+        "file": "exploration/game.js",
+        "package": "exploration",
+        "bytes": 65,
+        "sha256": "e8bbbf625223df33e66b03a35d0f4949a7cf83257a815546442edeb7e125a6ad"
+      },
+      {
+        "file": "game.js",
+        "package": "main",
+        "bytes": 212,
+        "sha256": "8e8fff0e24d373df091c3568bf9dc2abf0607bbed3511e56ab61f9d920b856d7"
+      },
+      {
+        "file": "game.json",
+        "package": "main",
+        "bytes": 194,
+        "sha256": "0c47b5472f2ff0710c16b53126fb2a00754ae0a174e9893f985d9252c1969318"
+      },
+      {
+        "file": "identity.js",
+        "package": "main",
+        "bytes": 567,
+        "sha256": "360bf22bb93aee4bb0a12c2c7befd1355596abce678cd868109613ef41191069"
+      },
+      {
+        "file": "pig/game.js",
+        "package": "pig",
+        "bytes": 65,
+        "sha256": "e8bbbf625223df33e66b03a35d0f4949a7cf83257a815546442edeb7e125a6ad"
+      },
+      {
+        "file": "project.config.json",
+        "package": "main",
+        "bytes": 119,
+        "sha256": "8594cfbb7f537774669e95530a3fb689ee4a2e1a1112567a4dc1fe62f6454359"
+      },
+      {
+        "file": "runtime.js",
+        "package": "main",
+        "bytes": 4582,
+        "sha256": "ec1215ed4ec842301f9ef77d132d3f4c999158f3c16a0ee3b026eb767185fd54"
+      },
+      {
+        "file": "view.js",
+        "package": "main",
+        "bytes": 15548,
+        "sha256": "cfb53f8e38f4e7755cfddec4dd0752b7f5c745869725709b17db8b5f3cccf4dc"
+      }
+    ]
+  }
+}
