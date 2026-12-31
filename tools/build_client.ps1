@@ -6,6 +6,7 @@ param(
     [string]$DefaultTheme,
     [ValidateSet("landscape", "portrait", "both")]
     [string]$Orientation,
+    [string]$CityCdnBase = $env:LH_CITY_CDN_BASE,
     [switch]$SkipArtSync
 )
 $ErrorActionPreference = "Stop"
@@ -95,7 +96,17 @@ $editorArgs = @(
 if ($Target -ne "CaptureUI") { $editorArgs += "-nographics" }
 if ($Target -in @("WebGL", "CaptureUI")) { $editorArgs += @("-buildTarget", "WebGL") }
 if ($Target -eq "Windows64") { $editorArgs += @("-buildTarget", "Win64") }
-$proc = Start-Process -FilePath $UnityPath -WindowStyle Hidden -ArgumentList $editorArgs -PassThru
+# CaptureUI runs from an isolated copy. Pin the same build-time catalog for every target.
+$oldCatalog = $env:LH_CITY_CATALOG
+$oldCdn = $env:LH_CITY_CDN_BASE
+try {
+    $env:LH_CITY_CATALOG = (Resolve-Path (Join-Path $root "cdn-dist/themes/city_pack_catalog.json")).Path
+    $env:LH_CITY_CDN_BASE = $CityCdnBase
+    $proc = Start-Process -FilePath $UnityPath -WindowStyle Hidden -ArgumentList $editorArgs -PassThru
+} finally {
+    $env:LH_CITY_CATALOG = $oldCatalog
+    $env:LH_CITY_CDN_BASE = $oldCdn
+}
 $proc.WaitForExit()
 
 Write-Output "[3/3] Unity exited with code $($proc.ExitCode). Log: $logFile"
