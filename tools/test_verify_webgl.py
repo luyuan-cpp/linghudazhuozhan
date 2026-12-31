@@ -6,6 +6,7 @@ import urllib.error
 import urllib.request
 
 from verify_webgl import LIMIT, server, verify
+from probe_webgl_cold import check
 
 
 class WebGLDistribution(unittest.TestCase):
@@ -89,6 +90,18 @@ class WebGLDistribution(unittest.TestCase):
         (self.root / "pig.zip").write_bytes(b"city")
         with self.assertRaisesRegex(ValueError, "remote city"):
             verify(self.root)
+
+    def test_browser_probe_counts_duplicate_bodies_and_unrequested_cities(self):
+        audit = verify(self.root)
+        rows = [dict(path="/" if f["file"] == "index.html" else "/" + f["file"], body=f["bytes"])
+                for f in audit["files"]]
+        self.assertEqual(check(rows[::-1], audit)["body_bytes"], audit["distribution_bytes"])
+        for bad in (rows[1:], rows + [rows[0]], rows + [dict(path="/cdn/themes/pig.zip", body=13)],
+                    rows + [dict(path="/full/", body=15)]):
+            with self.assertRaisesRegex(ValueError, "unexpected"):
+                check(bad, audit)
+        with self.assertRaisesRegex(ValueError, "exceeds"):
+            check(rows, {**audit, "limit_bytes": 1})
 
     def test_broken_export(self):
         (self.root / "Build/demo.wasm.br").unlink()
