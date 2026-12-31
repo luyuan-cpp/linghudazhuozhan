@@ -34,6 +34,9 @@ class WebGLDistribution(unittest.TestCase):
         (cdn / sha).mkdir(parents=True)
         name = f"{sha}/pack_dao_q_city_exploration.zip"
         (cdn / name).write_bytes(b"only-on-demand")
+        feature = f"{sha}/pack_dao_q_feature_board.zip"
+        (cdn / feature).write_bytes(b"battle")
+        (cdn / "web_features.json").write_text("{}")
         (cdn / "city_pack_catalog.json").write_text("{}")
         (cdn / "private.txt").write_bytes(b"private")
         with server(self.root / "Build", cdn=cdn) as httpd:
@@ -44,9 +47,11 @@ class WebGLDistribution(unittest.TestCase):
                 with urllib.request.urlopen(url + name, timeout=3) as reply:
                     self.assertEqual(reply.read(), b"only-on-demand")
                     self.assertEqual(reply.headers["Content-Length"], "14")
+                with urllib.request.urlopen(url + feature, timeout=3) as reply:
+                    self.assertEqual(reply.read(), b"battle")
                 with urllib.request.urlopen(url + "city_pack_catalog.json", timeout=3) as reply:
                     self.assertEqual(reply.read(), b"{}")
-                for rel in ("", sha + "/", "private.txt", "%2e%2e/index.html",
+                for rel in ("", sha + "/", "private.txt", "web_features.json", "%2e%2e/index.html",
                             name.replace("exploration", "pig"), sha + "/pack_theme_dao_q.zip"):
                     with self.assertRaises(urllib.error.HTTPError) as exc:
                         urllib.request.urlopen(url + rel, timeout=3)
@@ -71,6 +76,17 @@ class WebGLDistribution(unittest.TestCase):
                     with urllib.request.urlopen(origin + "/full/full.wasm.br", timeout=3) as reply:
                         self.assertEqual(reply.headers["Content-Encoding"], "br")
                         self.assertEqual(reply.headers["Content-Type"], "application/wasm")
+                        etag = reply.headers["ETag"]
+                        self.assertTrue(etag)
+                    req = urllib.request.Request(origin + "/full/full.wasm.br", headers={"If-None-Match": etag})
+                    with self.assertRaises(urllib.error.HTTPError) as unchanged:
+                        urllib.request.urlopen(req, timeout=3)
+                    with unchanged.exception as reply:
+                        self.assertEqual(reply.code, 304)
+                        self.assertEqual(reply.read(), b"")
+                    (full / "full.wasm.br").write_bytes(b"changed")
+                    with urllib.request.urlopen(req, timeout=3) as reply:
+                        self.assertEqual(reply.read(), b"changed")
                     with self.assertRaises(urllib.error.HTTPError) as exc:
                         urllib.request.urlopen(origin + "/full/%2e%2e/index.html", timeout=3)
                     exc.exception.close()

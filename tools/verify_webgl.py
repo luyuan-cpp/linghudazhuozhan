@@ -45,10 +45,21 @@ class WebHandler(http.server.SimpleHTTPRequestHandler):
         return self.serve_file(file)
 
     def serve_file(self, file):
+        stat = file.stat()
+        # Revalidate large player assets on reload without transferring an unchanged WASM/data body.
+        # Keep the HTML entry uncached so a new release is always discovered.
+        etag = None if file.suffix == ".html" else f'W/"{stat.st_mtime_ns:x}-{stat.st_size:x}"'
+        if etag and self.headers.get("If-None-Match") == etag:
+            self.send_response(304)
+            self.send_header("ETag", etag)
+            self.end_headers()
+            return None
         stream = file.open("rb")
         self.send_response(200)
+        if etag:
+            self.send_header("ETag", etag)
         self.send_header("Content-Type", self.guess_type(str(file)))
-        self.send_header("Content-Length", str(file.stat().st_size))
+        self.send_header("Content-Length", str(stat.st_size))
         self.end_headers()
         return stream
 
@@ -122,6 +133,8 @@ def publish(folder, full=False):
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(audit, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"WEBGL_HTTP_OK files={len(audit['files'])} bytes={audit['distribution_bytes']} full={full}")
+    if full and audit["distribution_bytes"] > 24 * 1024 ** 2:
+        raise ValueError("WEBGL_FULL_OVER_BUDGET: optional Unity lobby exceeds 24 MiB")
     if not full and not audit["under_limit"]:
         raise ValueError("WEBGL_OVER_BUDGET: initial package exceeds 4 MiB")
     dest = ROOT / "client/Builds" / ("WebGLFull" if full else "WebGL")
