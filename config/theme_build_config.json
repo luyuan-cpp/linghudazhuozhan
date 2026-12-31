@@ -1,0 +1,16 @@
+{
+  "default_theme": "dao_q",
+  "orientation": "landscape",
+  "allow_runtime_theme_switch": true,
+  "themes": [
+    {"id": "dao_q", "orientations": ["landscape"], "version": "1"},
+    {"id": "coc_cartoon", "orientations": [], "version": "1"},
+    {"id": "native", "orientations": [], "version": "1"}
+  ],
+  "cities": [
+    {"id":"main","name":"灵葫镇","directories":["town","spring-festival-gift-crate-break-v1"]},
+    {"id":"desert","name":"沙海","directories":["desert"]},
+    {"id":"exploration","name":"探险秘境","directories":["exploration"]},
+    {"id":"pig","name":"小猪村","directories":["pig"]}
+  ]
+}
