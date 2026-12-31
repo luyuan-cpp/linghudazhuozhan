@@ -1,27 +1,22 @@
 #!/usr/bin/env python3
-"""Cross-platform 2-tier AI image generator for 《灵葫大作战》 (AGENTS.md §2.6).
-
-Tier 1: OpenAI Images API via $OPENAI_API_KEY (or DPAPI vault on Windows when invoked via Invoke-ImageApi.ps1).
-Tier 2: Locally logged-in Codex CLI (`codex exec --enable image_generation`, gpt-image-2.6-sunburst / max).
-Never silently downgrades model or quality; always writes `<output>.generation.json`.
-"""
+"""Local ChatGPT image channel only. No API key fallback."""
 
 from __future__ import annotations
 
 import argparse
-import base64
+import re
 import datetime as dt
 import hashlib
 import json
 import os
 import shutil
 import subprocess
-import sys
 import tempfile
-import urllib.error
-import urllib.request
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+MODEL = "gpt-image-2.6-sunburst"
+QUALITY = "max"
 PNG_SIG = b"\x89PNG\r\n\x1a\n"
 
 
@@ -41,6 +36,9 @@ def sha256_file(path: Path) -> str:
 
 
 def resolve_codex_exe() -> str | None:
+    found = shutil.which("codex")
+    if found:
+        return found
     if os.name == "nt":
         ps = subprocess.run(
             [
@@ -69,228 +67,101 @@ def resolve_codex_exe() -> str | None:
     return found
 
 
-def try_openai_api(
-    prompt: str,
-    output: Path,
-    refs: list[Path],
-    size: str,
-    background: str,
-    model: str,
-    quality: str,
-) -> tuple[dict | None, list[dict]]:
-    attempts: list[dict] = []
-    api_key = os.environ.get("OPENAI_API_KEY", "").strip()
-    if not api_key:
-        return None, attempts
-
-    masked = f"{api_key[:8]}...{api_key[-4:]}" if len(api_key) > 12 else "***"
-    try:
-        if refs:
-            uri = "https://api.openai.com/v1/images/edits"
-            boundary = f"----LinghuBoundary{os.urandom(8).hex()}"
-            parts: list[bytes] = []
-            for k, v in [
-                ("model", model),
-                ("prompt", prompt),
-                ("size", size),
-                ("quality", quality),
-                ("background", background),
-                ("output_format", "png"),
-            ]:
-                parts.append(
-                    f"--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode("utf-8")
-                )
-            for ref in refs:
-                mime = "image/png"
-                if ref.suffix.lower() in (".jpg", ".jpeg"):
-                    mime = "image/jpeg"
-                elif ref.suffix.lower() == ".webp":
-                    mime = "image/webp"
-                parts.append(
-                    f"--{boundary}\r\nContent-Disposition: form-data; name=\"image[]\"; filename=\"{ref.name}\"\r\nContent-Type: {mime}\r\n\r\n".encode(
-                        "utf-8"
-                    )
-                    + ref.read_bytes()
-                    + b"\r\n"
-                )
-            parts.append(f"--{boundary}--\r\n".encode("utf-8"))
-            body = b"".join(parts)
-            content_type = f"multipart/form-data; boundary={boundary}"
-        else:
-            uri = "https://api.openai.com/v1/images/generations"
-            body = json.dumps(
-                {
-                    "model": model,
-                    "prompt": prompt,
-                    "size": size,
-                    "quality": quality,
-                    "background": background,
-                    "output_format": "png",
-                }
-            ).encode("utf-8")
-            content_type = "application/json"
-
-        req = urllib.request.Request(
-            uri,
-            data=body,
-            headers={"Authorization": f"Bearer {api_key}", "Content-Type": content_type},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=240) as resp:
-            parsed = json.loads(resp.read().decode("utf-8"))
-        b64 = parsed["data"][0]["b64_json"]
-        raw = base64.b64decode(b64)
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_bytes(raw)
-        meta = {
-            "ok": True,
-            "used_openai_api_key": True,
-            "used_local_codex": False,
-            "route": "openai_images_api",
-            "endpoint": uri,
-            "model_requested": model,
-            "quality_requested": quality,
-            "size_requested": size,
-            "background_requested": background,
-            "key_source": "env_OPENAI_API_KEY",
-            "key_masked": masked,
-            "references": [str(r) for r in refs],
-            "output_path": str(output),
-            "sha256": sha256_file(output),
-            "bytes": len(raw),
-            "created_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "usage": parsed.get("usage"),
-        }
-        Path(str(output) + ".generation.json").write_text(
-            json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-        )
-        return meta, attempts
-    except urllib.error.HTTPError as e:
-        snippet = e.read().decode("utf-8", "replace")[:300]
-        attempts.append({"source": "env_OPENAI_API_KEY", "masked": masked, "http_status": e.code, "error": snippet})
-    except Exception as e:
-        attempts.append({"source": "env_OPENAI_API_KEY", "masked": masked, "http_status": 0, "error": str(e)})
-    return None, attempts
+def require_clip(path, size, background):
+    """Inspect a fresh PNG without normalizing or rewriting any pixel."""
+    from PIL import Image
+    if path.is_symlink() or not path.is_file() or not is_valid_png(path):
+        raise ValueError("missing or invalid PNG")
+    with Image.open(path) as im:
+        if im.format != "PNG" or size != f"{im.width}x{im.height}" or im.is_animated:
+            raise ValueError("unexpected image size or format")
+        im.verify()
+    with Image.open(path) as im:
+        im.load()
+        if background == "transparent":
+            if "A" not in im.getbands():
+                raise ValueError("missing alpha channel")
+            alpha = im.getchannel("A")
+            if alpha.getextrema()[1] == 0 or any(
+                alpha.getpixel((x,y)) for x in (0,im.width-1) for y in (0,im.height-1)
+            ):
+                raise ValueError("expected visible content and four transparent corners")
+        elif background == "opaque" and im.convert("RGBA").getchannel("A").getextrema()[0] != 255:
+            raise ValueError("background is not opaque")
 
 
-def try_local_codex(
-    prompt: str,
-    output: Path,
-    refs: list[Path],
-    size: str,
-    background: str,
-    model: str,
-    quality: str,
-    timeout_sec: int,
-    api_attempts: list[dict],
-) -> tuple[dict | None, dict]:
-    codex_exe = resolve_codex_exe()
-    if not codex_exe:
-        return None, {"ok": False, "reason": "codex_cli_not_installed"}
+def confirmed_event(stream):
+    # A requested value echoed in agent text is not tool metadata.
+    calls = []
+    for line in stream.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(event,dict) or event.get("type") != "item.completed":
+            continue
+        item = event.get("item")
+        if isinstance(item,dict) and item.get("type") in ("image_generation","image_generation_call"):
+            calls.append(item)
+    if len(calls) != 1:
+        return False
+    item = calls[0]
+    return (item.get("status") == "completed" and item.get("model") == MODEL
+            and item.get("quality") == QUALITY)
 
-    st = subprocess.run([codex_exe, "login", "status"], capture_output=True, text=True, timeout=20)
-    login_out = (st.stdout + "\n" + st.stderr).strip()
-    if st.returncode != 0 or "Logged in" not in login_out:
-        return None, {"ok": False, "reason": "codex_not_logged_in", "detail": login_out}
 
-    output.parent.mkdir(parents=True, exist_ok=True)
-    pre_mtime = output.stat().st_mtime if output.exists() else -1.0
-    fd, last_msg_str = tempfile.mkstemp(prefix="codex-img-", suffix=".txt")
-    os.close(fd)
-    last_msg_path = Path(last_msg_str)
-    try:
-        ref_section = ""
-        if refs:
-            ref_section = (
-                "Reference images have been attached to this prompt (and are also located at: "
-                + ", ".join(str(r) for r in refs)
-                + "). Preserve their Daoist Q-version hand-painted palette, linework, and IP characters faithfully."
-            )
-        codex_prompt = f"""You are running as an automated image-generation backend ONLY. Do NOT edit code, do NOT run git commands, and do NOT modify any file other than the target PNG output.
-Task:
-1. Call your built-in image generation tool (`image_generation`) using model `{model}` at highest quality (`quality: "{quality}"`), size `{size}`, background `{background}`, output format PNG.
-2. Prompt to generate:
-{prompt}
-3. {ref_section}
-4. Save or copy the final generated PNG image directly to this exact file path:
-{output}
-(Current working directory is {output.parent}, target filename is {output.name}.)
-5. Verify the file exists at {output} as a valid non-empty PNG, then reply in one short line confirming the saved path and model/quality used.
-"""
-        cmd = [
-            codex_exe,
-            "exec",
-            "--ephemeral",
-            "--skip-git-repo-check",
-            "--enable",
-            "image_generation",
-            "-s",
-            "workspace-write",
-            "-C",
-            str(output.parent),
-            "-c",
-            'approval_policy="never"',
-            "-c",
-            'model_reasoning_effort="low"',
-            "-o",
-            str(last_msg_path),
-        ]
-        added_dirs: set[str] = set()
-        for ref in refs:
-            cmd.extend(["-i", str(ref)])
-            rdir = str(ref.parent)
-            if rdir.lower() not in added_dirs:
-                added_dirs.add(rdir.lower())
-                cmd.extend(["--add-dir", rdir])
-        cmd.append("-")
-
-        res = subprocess.run(
-            cmd,
-            input=codex_prompt,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=timeout_sec,
-        )
-        last_msg = last_msg_path.read_text(encoding="utf-8", errors="replace").strip() if last_msg_path.exists() else ""
-        fresh = is_valid_png(output) and output.stat().st_mtime > pre_mtime
-        if res.returncode == 0 and fresh:
-            meta = {
-                "ok": True,
-                "used_openai_api_key": False,
-                "used_local_codex": True,
-                "route": "local_codex_cli",
-                "codex_exe": codex_exe,
-                "codex_login": login_out,
-                "model_requested": model,
-                "quality_requested": quality,
-                "size_requested": size,
-                "background_requested": background,
-                "references": [str(r) for r in refs],
-                "output_path": str(output),
-                "sha256": sha256_file(output),
-                "bytes": output.stat().st_size,
-                "created_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                "api_attempts": api_attempts,
-                "codex_summary": last_msg[:400],
-            }
-            Path(str(output) + ".generation.json").write_text(
-                json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-            )
-            return meta, {}
-        detail = last_msg if last_msg else (res.stdout + "\n" + res.stderr)
-        return None, {
-            "ok": False,
-            "codex_exe": codex_exe,
-            "codex_login": login_out,
-            "exit_code": res.returncode,
-            "output_valid_png": fresh,
-            "detail": detail[-800:],
-        }
-    finally:
-        if last_msg_path.exists():
-            last_msg_path.unlink(missing_ok=True)
+def generate(args, prompt):
+    output = Path(args.output).resolve()
+    references = [Path(p).resolve() for p in args.reference]
+    receipt = Path(str(output) + ".generation.json")
+    if output.suffix.lower() != ".png" or output.exists() or receipt.exists():
+        raise ValueError("choose a new .png candidate filename")
+    if not output.is_relative_to(ROOT) or any(not p.is_relative_to(ROOT) or not p.is_file() for p in references):
+        raise ValueError("use repository files only")
+    if not re.fullmatch("[1-9][0-9]{1,4}x[1-9][0-9]{1,4}", args.size):
+        raise ValueError("expected WIDTHxHEIGHT")
+    cli = resolve_codex_exe()
+    if not cli:
+        raise ValueError("missing local Codex CLI")
+    env = {k:v for k,v in os.environ.items() if k.upper() not in {"OPENAI_API_KEY","CODEX_API_KEY"}}
+    login = subprocess.run([cli, "login", "status"], capture_output=True, text=True, timeout=20, env=env)
+    if login.returncode or "logged in using chatgpt" not in (login.stdout+" "+login.stderr).lower():
+        raise ValueError("local ChatGPT session not confirmed")
+    with tempfile.TemporaryDirectory(prefix="linghu-image-") as scratch:
+        directory = Path(scratch)
+        candidate = directory / "candidate.png"
+        cmd = [cli, "exec", "--ephemeral", "--json", "--skip-git-repo-check", "--enable",
+               "image_generation", "-s", "workspace-write", "-C", scratch]
+        for i, ref in enumerate(references):
+            copy = directory / f"reference-{i}{ref.suffix}"
+            shutil.copyfile(ref, copy)
+            cmd.extend(["-i", str(copy)])
+        request = (f"Use image_generation once. Require {MODEL}, quality {QUALITY}, native size "
+                   f"{args.size}, background {args.background}. Stop if unavailable. Save only "
+                   "candidate.png in this temporary directory. No source edits, resizing, "
+                   "other generators, or credential access.\n" + prompt)
+        result = subprocess.run(cmd + ["-"], cwd=scratch, env=env, input=request, text=True,
+                                capture_output=True, encoding="utf-8", errors="replace",timeout=args.timeout)
+        if result.returncode or not confirmed_event(result.stdout):
+            raise ValueError("no confirmed image tool event for requested model and quality")
+        require_clip(candidate,args.size,args.background)
+        meta = dict(ok=True, route="local_codex_cli", model=MODEL, quality=QUALITY,
+                    size=args.size, background=args.background, used_openai_api_key=False,
+                    references=[p.relative_to(ROOT).as_posix() for p in references],
+                    output_path=output.relative_to(ROOT).as_posix(), sha256=sha256_file(candidate),
+                    bytes=candidate.stat().st_size, created_utc=dt.datetime.now(dt.timezone.utc).isoformat())
+        output.parent.mkdir(parents=True,exist_ok=True)
+        with output.open("xb") as dest:
+            try:
+                with candidate.open("rb") as source:
+                    shutil.copyfileobj(source,dest)
+                with receipt.open("x", encoding="utf-8",newline="\n") as file:
+                    file.write(json.dumps(meta, ensure_ascii=False,indent=2)+"\n")
+            except Exception:
+                dest.close()
+                output.unlink(missing_ok=True)
+                raise
+    return meta
 
 
 def main() -> int:
@@ -300,56 +171,26 @@ def main() -> int:
     ap.add_argument("--output", required=True)
     ap.add_argument("--reference", action="append", default=[])
     ap.add_argument("--size", default="1536x1024")
-    ap.add_argument("--background", default="transparent", choices=["auto", "transparent", "opaque"])
-    ap.add_argument("--model", default="gpt-image-2.6-sunburst")
-    ap.add_argument("--quality", default="max", choices=["max", "high", "medium", "low", "auto"])
-    ap.add_argument("--force-codex", action="store_true")
-    ap.add_argument("--timeout", type=int, default=360)
+    ap.add_argument("--background", default="transparent", choices=["auto","transparent","opaque"])
+    ap.add_argument("--model", default=MODEL, choices=[MODEL])
+    ap.add_argument("--quality", default=QUALITY, choices=[QUALITY])
+    ap.add_argument("--force-codex", action="store_true", required=True)
+    ap.add_argument("--timeout", type=int, default=600)
     args = ap.parse_args()
-
-    prompt = args.prompt
-    if not prompt and args.prompt_file:
-        prompt = Path(args.prompt_file).read_text(encoding="utf-8").strip()
-    if not prompt:
-        raise SystemExit("Either --prompt or --prompt-file is required")
-
-    output = Path(args.output).resolve()
-    refs = [Path(r).resolve() for r in args.reference]
-    for r in refs:
-        if not r.is_file():
-            raise SystemExit(f"Reference image not found: {r}")
-
-    api_attempts: list[dict] = []
-    if not args.force_codex:
-        meta, api_attempts = try_openai_api(prompt, output, refs, args.size, args.background, args.model, args.quality)
-        if meta is not None:
-            print(json.dumps(meta, ensure_ascii=False, indent=2))
-            return 0
-
-    meta, codex_err = try_local_codex(
-        prompt, output, refs, args.size, args.background, args.model, args.quality, args.timeout, api_attempts
-    )
-    if meta is not None:
-        print(json.dumps(meta, ensure_ascii=False, indent=2))
-        return 0
-
-    print(
-        json.dumps(
-            {
-                "ok": False,
-                "used_openai_api_key": False,
-                "used_local_codex": False,
-                "fallback": "CODEX",
-                "model": args.model,
-                "quality": args.quality,
-                "attempts": api_attempts,
-                "codex_attempt": codex_err,
-            },
-            ensure_ascii=False,
-            indent=2,
-        )
-    )
-    return 2
+    try:
+        prompt = args.prompt
+        if not prompt and args.prompt_file:
+            prompt = Path(args.prompt_file).read_text(encoding="utf-8-sig")
+        if not prompt.strip():
+            raise ValueError("missing prompt")
+        meta = generate(args, prompt)
+    except (OSError,ValueError,subprocess.SubprocessError) as exc:
+        reason = str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+        print(json.dumps(dict(ok=False, fallback="manual_codex", reason=reason,
+                             requested_model=MODEL, requested_quality=QUALITY), ensure_ascii=False))
+        return 2
+    print(json.dumps(meta,ensure_ascii=False,indent=2))
+    return 0
 
 
 if __name__ == "__main__":
