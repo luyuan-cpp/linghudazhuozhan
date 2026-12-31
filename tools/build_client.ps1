@@ -66,7 +66,13 @@ if ([string]::IsNullOrWhiteSpace($UnityPath) -or -not (Test-Path $UnityPath)) {
 
 if ($Target -in @("WebGL", "WebTown")) {
     Write-Output "Building playable WebGL town (4 MiB hard limit)..."
-    python (Join-Path $root "tools/build_town.py") --unity $UnityPath
+    $previousCdn = $env:LH_CITY_CDN_BASE
+    try {
+        $env:LH_CITY_CDN_BASE = $CityCdnBase
+        python (Join-Path $root "tools/build_town.py") --unity $UnityPath
+    } finally {
+        $env:LH_CITY_CDN_BASE = $previousCdn
+    }
     if ($LASTEXITCODE -ne 0) { throw "Town build failed. Check .local/town/build.log and the WebGL budget." }
     if ($Target -eq "WebTown") { return }
 }
