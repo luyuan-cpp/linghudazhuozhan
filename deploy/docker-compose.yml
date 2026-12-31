@@ -28,6 +28,15 @@ services:
       LH_ENV: production
       LH_TRUSTED_PROXY_IP: "${LH_TRUSTED_PROXY_IP:-}"
       LH_LOBBY_ADDR: ":19480"
+      GAME_AUTH_MODE: prod
+      GAME_PAY_MODE: prod
+      GAME_AD_MODE: prod
+      WX_APP_ID: "${WX_APP_ID:-}"
+      WX_APP_SECRET: "${WX_APP_SECRET:-}"
+      TT_APP_ID: "${TT_APP_ID:-}"
+      TT_APP_SECRET: "${TT_APP_SECRET:-}"
+      STEAM_APP_ID: "${STEAM_APP_ID:-}"
+      STEAM_APP_SECRET: "${STEAM_APP_SECRET:-}"
       LH_SHARED_SECRET: "${LH_SHARED_SECRET:?set >=24-char secret}"
       LH_BATTLE_INTERNAL_URL: "http://lh-battle:19500"
       LH_BATTLE_PUBLIC_WS_URL: "${LH_PUBLIC_WS_URL:-wss://battle.example.com}"

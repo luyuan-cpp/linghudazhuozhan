@@ -1,6 +1,15 @@
 # 联调部署与恢复
 
-当前身份来源和收据仍是沙箱。LH_ENV=production 只打开密钥等运行保护，缺少真实渠道身份和收据校验时禁止接入公网真实用户。日志、存档和备份不能提交 Git。
+本地联调用 `tools/dev_stack.ps1`，禁止开放到公网。Compose 按生产模式启动，至少配置一组渠道凭据，沙箱账号和已验证账号必须使用不同存档卷。没有凭据时大厅拒绝启动。真实购买、付费解锁、穿搭补齐和广告发奖尚未接通验签，生产返回 503。日志、存档和备份不能提交 Git。
+
+### 渠道配置与核验
+
+- `LH_ENV=production` 强制 `GAME_AUTH_MODE`、`GAME_PAY_MODE`、`GAME_AD_MODE` 均为 `prod`。本地三者默认为 `sandbox`。设置真实身份模式时另外两个也须设为 prod。拒绝未知值。
+- 部署端注入 `WX_APP_ID` 与 `WX_APP_SECRET`、`TT_APP_ID` 与 `TT_APP_SECRET` 或 `STEAM_APP_ID` 与 `STEAM_APP_SECRET`（Steamworks 发行商 Web API 密钥）。仅发布配置完整且通过实机验收的端。不要将密钥带入客户端或打印环境变量。不要记录渠道上游请求 URL。
+- Unity 构建前设置 `LH_CLIENT_API_ORIGIN` 为实际 HTTPS 域名，禁止包含路径、查询或凭据。微信和抖音小游戏通过登录桥取得临时 code。向 `/api/v1/auth/login` POST 扁平字段 `platform`、`nickname`、`channel_ticket`。服务端从渠道响应派生账号，忽略自报 user_id。支持 minigame_wechat、minigame_douyin 和 pc_steam。Steam 客户端待接 Steamworks，要求 GetAuthTicketForWebApi 的 identity 为 linghu-lobby，票据编码为十六进制。
+- [微信接口参数参考](https://www.xbcit.com/docs/7ne4ub9k8996.html)、[抖音小游戏 code2Session](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/server/log-in/code-2-session/)、[Steam AuthenticateUserTicket](https://partner.steamgames.com/doc/webapi/ISteamUserAuth?l=english)。渠道测试使用本地模拟响应。仍需逐端验证有效票、拒绝过期票、重复票、不同 AppID、切后台重登、过期账号、身份归属、封禁与购买许可。进程内防重窗口为十分钟，多实例须接共享票据存储，重启后依赖渠道作废。苹果与 Google、支付补单退款和广告验签均未接通。
+
+### 部署步骤
 
 1. 在主控仓根目录运行。通过部署密钥管理注入 LH_SHARED_SECRET 和 LH_PUBLIC_WS_URL。将 LH_TRUSTED_PROXY_IP 设为容器实际看到的可信反向代理源地址，仅信任一个地址。未设置时所有客户端按直连源地址限流。
 2. 用 docker compose -f deploy/docker-compose.yml config --quiet 验证编排，再用 docker compose -f deploy/docker-compose.yml up -d --build 启动。宿主仅通过回环地址暴露两个端口。首次启动确认 /data 可由应用用户写入，旧卷权限须单独检查。

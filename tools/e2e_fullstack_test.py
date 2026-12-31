@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Fullstack production-mode E2E verification for 《灵葫大作战》 (zero third-party pip deps).
+"""Fullstack sandbox E2E verification for 《灵葫大作战》 (zero third-party pip deps).
 
-Stages verified against real compiled Go binaries (lh-lobby + lh-battle) under LH_ENV=production:
+Stages verified against real compiled Go binaries (lh-lobby + lh-battle) with production startup checks and sandbox accounts:
   1. Production weak-secret startup rejection (both lh-battle & lh-lobby must refuse weak/dev secret)
   2. CORS preflight (OPTIONS -> 204) & unauthenticated 401 protection
   3. Fair-Play catalog hard invariants (0-P2W, 0-gacha, 0-stamina, 0-forced-daily, never-expiring pass, 4 identical-stat heroes)
@@ -168,7 +168,14 @@ def main() -> None:
                 timeout=5,
             )
             assert bad.returncode != 0, f"{name} must reject weak secret in production"
-        print("[PASS 1/10] Production weak-secret startup gate enforced on both servers")
+            assert "LH_SHARED_SECRET" in bad.stderr, bad.stderr
+        unsafe = subprocess.run(
+            [str(lobby_bin)], env={**os.environ, "LH_ENV": "production",
+                "LH_SHARED_SECRET": SECRET, "GAME_AUTH_MODE": "sandbox"},
+            capture_output=True, text=True, timeout=5,
+        )
+        assert unsafe.returncode != 0 and "GAME_AUTH_MODE" in unsafe.stderr
+        print("[PASS 1/10] Production weak-secret and sandbox identity rejection")
 
         battle_port = find_free_port()
         lobby_port = find_free_port()
@@ -178,7 +185,8 @@ def main() -> None:
         def start_servers() -> tuple[subprocess.Popen, subprocess.Popen]:
             env_base = {
                 **os.environ,
-                "LH_ENV": "production",
+                "LH_ENV": "test",
+                "GAME_AUTH_MODE": "sandbox", "GAME_PAY_MODE": "sandbox", "GAME_AD_MODE": "sandbox",
                 "LH_AI_LLM_REGISTRY": "",
                 "LH_AI_LLM_ENDPOINT": "",
                 "LH_SHARED_SECRET": SECRET,
