@@ -1,0 +1,55 @@
+{
+  "town_build": "572663b",
+  "full_build": "2008f77",
+  "cold_responses": 77,
+  "first_full_response": 80,
+  "completed_city_bodies": [
+    {
+      "response_number": 78,
+      "path": "/cdn/themes/120518c20fb3edcc034e01a30996de25fd960b04e3dc5054e6ada52a993aee58/pack_dao_q_city_desert.zip",
+      "body": 65732
+    },
+    {
+      "response_number": 79,
+      "path": "/cdn/themes/2e7a011b8c631fe59d9f742fb68ee400816460f3da826a29584b8028cb0bcc3f/pack_dao_q_city_exploration.zip",
+      "body": 2596495
+    },
+    {
+      "response_number": 93,
+      "path": "/cdn/themes/88634752c78ce34e5ca89d3638f40627b94de761acde45ad4fde61dfaee2d1e3/pack_dao_q_city_pig.zip",
+      "body": 64372
+    }
+  ],
+  "browser_city_events": [
+    [
+      "town",
+      "desert",
+      "cdn"
+    ],
+    [
+      "town",
+      "exploration",
+      "cdn"
+    ],
+    [
+      "full",
+      "exploration",
+      "cache"
+    ],
+    [
+      "full",
+      "desert",
+      "cache"
+    ],
+    [
+      "full",
+      "pig",
+      "cdn"
+    ],
+    [
+      "town",
+      "pig",
+      "cache"
+    ]
+  ]
+}

@@ -4,7 +4,7 @@
 
 > 换电脑无缝接续与全量核验清单见 [`HANDOFF_PROGRESS.md`](HANDOFF_PROGRESS.md)；服务端架构评估、全平台适配与良心商业化设计见 [`docs/ARCHITECTURE_AND_FAIRPLAY.md`](docs/ARCHITECTURE_AND_FAIRPLAY.md)。
 
-> **当前为本地联调版。** [交付状态与复测](docs/DELIVERY_STATUS.md) · [画面对照与评分](docs/VISUAL_SCORECARD.md) · [平衡数据](docs/BALANCE_SIM.md) · [渠道与部署](deploy/README.md)。WebGL 发行包超过 4 MiB，三风格和渠道上线尚未验收。
+> **当前为本地联调版。** WebGL 主城可直接开局。[冷启动实测](docs/reports/webgl_cold_572663b.json) 77 个文件共 4,128,999 B（3.94 MiB）。沙海、小猪村和探险秘境按需下载。完整大厅另行加载。三风格、竖屏和真实渠道仍待验收。[交付状态与复测](docs/DELIVERY_STATUS.md) · [画面对照与评分](docs/VISUAL_SCORECARD.md) · [平衡数据](docs/BALANCE_SIM.md) · [渠道与部署](deploy/README.md)
 
 ## 仓库与 Submodule 结构（统一归属美术对应账号 `luyuan-cpp`）
 
@@ -42,9 +42,11 @@ python ./tools/e2e_fullstack_test.py
 
 已构建本地网页包时，使用 `pwsh -NoProfile -File tools/dev_stack.ps1 -WebPort 28749` 一次启动两服与网页。此命令代替单独运行 dev_stack，需先释放同一组端口。打开 [本机预览](http://127.0.0.1:28749/)。先点「登录灵葫堂」，看到已登录后再进竞技。直接点「离线演武」可本地体验。
 
-「合作探险」首次进入会显示探险秘境资源包大小。已有网页包但缺少本地分包时，先执行 `python tools/build_theme_packs.py`，保证美术提交与客户端构建时一致。确认后从同源 `/cdn/themes/` 下载，失败可重试，校验通过后进入离线探险或联机建房。Editor 和桌面默认连接本机 28749 端口。发布到独立资源域时，构建参数 `-CityCdnBase` 指向启用 HTTPS 且允许对应来源的分包目录。切换清单版本须重建客户端。
+在主城下方选择「沙海」或「小猪村」可直接演武，点「合作探险」进入秘境。首次进入需要确认包体大小，可取消或重试，校验通过后自动进入。完整大厅在「离线演武」或「1–4 人竞技」内点「切换城镇」。两种网页版本在同源且允许 CacheStorage 时共享已验证的城市包。本地沙箱支持直接联机，正式渠道登录入口在完整大厅。
 
-`pwsh -NoProfile -File tools/build_client.ps1 -Target CaptureUI` 可生成独立副本及对照页面。需要 Python 3.11+、Pillow、NumPy 和 Unity WebGL 模块。`-Target WebGL` 会在发布本地测试副本后单独检查实际体积，超限会返回失败。
+已有网页包但缺少分包时，用构建时同一版美术执行 `python tools/build_theme_packs.py`。WebGL 默认使用同源 `/cdn/themes/`，Editor 和桌面默认使用本机 28749 端口。独立资源域使用 `-CityCdnBase` 指定允许对应来源的 HTTPS 分包目录。切换清单或域名后重建两个版本。
+
+先安装 Unity WebGL 模块、Python 3.11+ 和 Node.js 22+（含 npm），运行 `python -m pip install fonttools==4.69.1`。`pwsh -NoProfile -File tools/build_client.ps1 -Target WebGL` 按锁文件在 `.local` 安装 sharp 并构建两种版本。`-Target WebTown` 只构建主城，`-Target WebGLFull` 只构建完整大厅。首包超过 4 MiB 会在替换本机副本前失败。`python tools/verify_webgl.py` 单独核对当前首包。`-Target CaptureUI` 可为完整版生成独立副本及对照页面，另需 Pillow 和 NumPy。
 
 1. 在主仓运行 `python tools/build_theme_packs.py`，再用 **Unity 7000.0.0b2** 打开 `client/`。构建脚本自动生成清单。
 2. `Assets/Editor/LinghuArtAssetPostprocessor.cs` 自动读取 `Assets/Art/ui/controls/nine_slice_borders.json` 为全部 17 项春节 UI 控件写入精确九宫格边距，并应用 Android/iOS ASTC 6x6 与 WebGL 贴图压缩策略。

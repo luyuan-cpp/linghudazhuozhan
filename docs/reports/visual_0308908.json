@@ -1,0 +1,315 @@
+{
+  "captured_utc": "2026-12-31T14:41:42.7151389Z",
+  "unity": {
+    "ok": true,
+    "urp_pipeline_assigned": true,
+    "sprite_packer_v2_enabled": true,
+    "sprite_atlases_verified": 2,
+    "web_release_settings_verified": true,
+    "touch_controls_wired": true,
+    "clarity_and_hud_badges_wired": true,
+    "community_controls_wired": true,
+    "total_sprites_bound": 709,
+    "total_audio_bound": 21,
+    "nine_slice_expected": 17,
+    "nine_slice_verified": 17,
+    "d48dead2_frames_verified": 49,
+    "arena_core_sprites_verified": 6,
+    "shop_asset_keys_expected": 22,
+    "shop_asset_keys_verified": 22,
+    "classic_heroes_verified": 4,
+    "bubble_skins_verified": 2,
+    "platform_adapters_verified": 4,
+    "fairplay_p2w_guard_blocked": true,
+    "fairplay_gacha_guard_blocked": true,
+    "fairplay_interstitial_blocked": true,
+    "fairplay_cup_gambling_blocked": true,
+    "fairplay_season_cycle_verified": true,
+    "json_roundtrip_ok": true,
+    "event_system_present": true,
+    "cdn_boot_bytes": 2851080,
+    "cdn_boot_under_4mib": true,
+    "commercial_1to1_layouts_verified": 4,
+    "commercial_1to1_static_diff_zero": true,
+    "commercial_1to1_scale_exact": true,
+    "wenkai_font_verified": true,
+    "wenkai_sdf_text_count": 35,
+    "legacy_ui_text_count": 0,
+    "legacy_runtime_font_count": 0,
+    "crisp_2d_shader_verified": true,
+    "error": ""
+  },
+  "checks": [
+    "TMP WenKai SDF audit: wenkai_sdf=35, legacy_ui_text=0, non_wenkai=0, crisp_shader=True",
+    "CanvasScaler gate PASS: 1920x1080 height-locked (scale=1.000)",
+    "PASS: runtime lobby hint fits status slot",
+    "PASS: 01_lobby_1920x1080.png",
+    "PASS: 02_battle_arena_hud_1920x1080.png",
+    "PASS: 03_settlement_modal_1920x1080.png",
+    "PASS: 04_feature_modal_1920x1080.png",
+    "PASS: city labels fit and controls reset Consent",
+    "PASS: city labels fit and controls reset Downloading",
+    "PASS: city labels fit and controls reset Failed"
+  ],
+  "screens": {
+    "lobby": {
+      "master_size": [
+        1920,
+        1080
+      ],
+      "master_sha256": "13f820e141fa7da785cad4906335095cb88bcea6aaf111be828ac3763f974ce8",
+      "capture_sha256": "05bf86ec639e1686e191dfca2416eab8006abd775bed01e83739ca0383682e1d",
+      "samples": [
+        {
+          "region": "620,0",
+          "pixels": 125120,
+          "raw_rgba_max": 0,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 125120,
+          "mean_abs_rgb": 0.0
+        },
+        {
+          "region": "0,0",
+          "pixels": 114080,
+          "raw_rgba_max": 0,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 114080,
+          "mean_abs_rgb": 0.0
+        },
+        {
+          "region": "0,1026",
+          "pixels": 103680,
+          "raw_rgba_max": 0,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 103680,
+          "mean_abs_rgb": 0.0
+        }
+      ]
+    },
+    "battle_hud": {
+      "master_size": [
+        1717,
+        916
+      ],
+      "master_sha256": "eb4dc5d3a7bd383b5c085f86ec7465c49090fad4918ee38385c3c49e421ca22d",
+      "capture_sha256": "27f73c2c57cc4cffbabcef80277f97c982831e906ce5770e1cd0622f547a34b6",
+      "samples": [
+        {
+          "region": "topBar",
+          "pixels": 4031,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 4031,
+          "mean_abs_rgb": 0.0
+        },
+        {
+          "region": "calloutBanner",
+          "pixels": 4910,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 4910,
+          "mean_abs_rgb": 0.0
+        },
+        {
+          "region": "dpad",
+          "pixels": 64323,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 64323,
+          "mean_abs_rgb": 0.0
+        }
+      ]
+    },
+    "settlement": {
+      "master_size": [
+        1672,
+        941
+      ],
+      "master_sha256": "fcd94b6f96dd98f5fbab0848714b6a0e4682a8b040d198fb0e1e7a9bd824a227",
+      "capture_sha256": "8e55a54c527733f837fcc942de48faed73667f0c955f1c643c9f749aa01d5c5d",
+      "samples": [
+        {
+          "region": "480,0",
+          "pixels": 77469,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 77469,
+          "mean_abs_rgb": 0.0
+        },
+        {
+          "region": "0,0",
+          "pixels": 102790,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 102790,
+          "mean_abs_rgb": 0.0
+        },
+        {
+          "region": "1457,0",
+          "pixels": 101747,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 101747,
+          "mean_abs_rgb": 0.0
+        }
+      ]
+    },
+    "feature_modal": {
+      "master_size": [
+        1680,
+        944
+      ],
+      "master_sha256": "86c2812c433cd2216242582f52f099924a7efb50fc17f9404e0b34d3129374f3",
+      "capture_sha256": "8e6a180abdc6bba22ae98072acf0d798737edcd323fc55bf9e7b9b97347e1bef",
+      "samples": [
+        {
+          "region": "780,0",
+          "pixels": 5403,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 5403,
+          "mean_abs_rgb": 0.0
+        },
+        {
+          "region": "0,0",
+          "pixels": 56534,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 56534,
+          "mean_abs_rgb": 0.0
+        },
+        {
+          "region": "1525,198",
+          "pixels": 27544,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 27544,
+          "mean_abs_rgb": 0.0
+        }
+      ]
+    },
+    "city_consent": {
+      "master_size": [
+        1680,
+        944
+      ],
+      "master_sha256": "86c2812c433cd2216242582f52f099924a7efb50fc17f9404e0b34d3129374f3",
+      "capture_sha256": "81683ea901f669ca86a28a4eef1b1ce5aaa6890c0b5ed2490523b9a246fdb7cc",
+      "samples": [
+        {
+          "region": "780,0",
+          "pixels": 5403,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 5403,
+          "mean_abs_rgb": 0.0
+        },
+        {
+          "region": "0,0",
+          "pixels": 56534,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 56534,
+          "mean_abs_rgb": 0.0
+        },
+        {
+          "region": "1525,198",
+          "pixels": 27544,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 27544,
+          "mean_abs_rgb": 0.0
+        }
+      ]
+    },
+    "city_connecting": {
+      "master_size": [
+        1680,
+        944
+      ],
+      "master_sha256": "86c2812c433cd2216242582f52f099924a7efb50fc17f9404e0b34d3129374f3",
+      "capture_sha256": "034fc74184dedd6a057863b787d75a17f2e278686299812c6ebfd3f4085f3cc1",
+      "samples": [
+        {
+          "region": "780,0",
+          "pixels": 5403,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 5403,
+          "mean_abs_rgb": 0.0
+        },
+        {
+          "region": "0,0",
+          "pixels": 56534,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 56534,
+          "mean_abs_rgb": 0.0
+        },
+        {
+          "region": "1525,198",
+          "pixels": 27544,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 27544,
+          "mean_abs_rgb": 0.0
+        }
+      ]
+    },
+    "city_retry": {
+      "master_size": [
+        1680,
+        944
+      ],
+      "master_sha256": "86c2812c433cd2216242582f52f099924a7efb50fc17f9404e0b34d3129374f3",
+      "capture_sha256": "7e583b701ace3de409f21107adc9463526d7c921a059d23cb9113adda1d22414",
+      "samples": [
+        {
+          "region": "780,0",
+          "pixels": 5403,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 5403,
+          "mean_abs_rgb": 0.0
+        },
+        {
+          "region": "0,0",
+          "pixels": 56534,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 56534,
+          "mean_abs_rgb": 0.0
+        },
+        {
+          "region": "1525,198",
+          "pixels": 27544,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 27544,
+          "mean_abs_rgb": 0.0
+        }
+      ]
+    }
+  }
+}

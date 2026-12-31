@@ -2,6 +2,18 @@
 
 本地联调用 `tools/dev_stack.ps1`，禁止开放到公网。Compose 按生产模式启动，至少配置一组渠道凭据，沙箱账号和已验证账号必须使用不同存档卷。没有凭据时大厅拒绝启动。真实购买、付费解锁、穿搭补齐和广告发奖尚未接通验签，生产返回 503。日志、存档和备份不能提交 Git。
 
+### WebGL 文件挂载
+
+| 站点路径 | 发布来源 | 加载时机 |
+|---|---|---|
+| `/` | `client/Builds/WebGL/` | 主城和可玩对战。仅此目录计入首包 |
+| `/full/` | `client/Builds/WebGLFull/` | 确认进入完整大厅后单独拉取 |
+| `/cdn/themes/` | `cdn-dist/themes/` 的版本目录与清单 | 确认进城后按摘要请求单个 ZIP |
+
+在服务器分别挂载三处，构建输出保持分离。先发布版本化城市包，保留旧版摘要目录，再更新两个页面。默认从站点根路径访问，子路径部署需要相应路由。独立 CDN 按 `-CityCdnBase` 指定 HTTPS 根目录，开放目标站点 GET 和预检，禁止重定向。静态服务器需保留 `.br` 的 `Content-Encoding: br` 及 WASM 的 `application/wasm`。
+
+除回环调试外使用 HTTPS。轻量版需 Web Crypto、WebP 和 `DecompressionStream("deflate-raw")`。同源两版通过 CacheStorage 复用城市包，禁用存储或清除站点数据会影响复用。沙箱联机只在回环开启。正式渠道登录通过完整大厅，并需单独验收。
+
 ### 渠道配置与核验
 
 - `LH_ENV=production` 强制 `GAME_AUTH_MODE`、`GAME_PAY_MODE`、`GAME_AD_MODE` 均为 `prod`。本地三者默认为 `sandbox`。设置真实身份模式时另外两个也须设为 prod。拒绝未知值。

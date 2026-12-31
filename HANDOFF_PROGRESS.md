@@ -2,7 +2,7 @@
 
 > 先看 [本轮实测与未通过项](docs/DELIVERY_STATUS.md) 和 [七个状态的像素评分卡](docs/VISUAL_SCORECARD.md)。下表为 2026-12-31 核验版本。第 2 节是 2026-12-10 的历史记录，旧结论不用于本轮签收。
 
-> 现有四张横屏稿，竖屏与另外两套主题尚未定稿。素材 ZIP 尺寸不能证明 WebGL 整包达标。平台服基于上游快照独立建仓，按基线差异选取修复，不直接合并无共同祖先的分支。
+> [主城冷启动](docs/reports/webgl_cold_572663b.json) 实测 4,128,999 B。完整版另行加载。现有四张横屏稿，竖屏与另外两套主题尚未定稿。平台服基于上游快照独立建仓，按基线差异选取修复，不直接合并无共同祖先的分支。
 
 ## 1. 仓库矩阵与远端核验 Commit SHA
 
@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | 主控仓 | `https://github.com/luyuan-cpp/linghudazhuozhan` | Public | `main` | 随本次主控仓提交更新 |
 | 美术子模块 (`art/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-art` | **Private (LFS)** | `main` | `e115459ce6060928ff21856f594eabe3ab1e3454` |
-| Unity 客户端 (`client/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-client` | Public | `main` | `84ecf31bba00e1468599ec02511c2511461a37fa` |
+| Unity 客户端 (`client/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-client` | Public | `main` | `2008f779e36c69ffa97e6e8f9e06126a5f1d2d9d` |
 | 平台服 (`server-platform/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-platform` | Public | `main` | `4bd154e05850c0d40f4bf48d5d8168e54ace5e35` |
 | 独立战斗服 (`server-battle/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-battle` | Public | `main` | `10f414be0e58b14b73d73f3d64bc4ec780bb2370` |
 
@@ -56,8 +56,12 @@ python ./tools/verify_theme_delivery.py
 # 4) 验证生产拒启条件，再用沙箱账号运行双服联调（Go 1.24+、Python 3.11+）
 python ./tools/e2e_fullstack_test.py
 
-# 5) 本地一键拉起联调双服（:19500 战斗服 + :19480 平台服），再用 Unity 7000.0.0b2 打开 client/
-pwsh ./tools/dev_stack.ps1
+# 5) Unity 7000.0.0b2 + WebGL 模块，另需 Node.js 22+ 和 npm。
+python -m pip install fonttools==4.69.1
+pwsh -NoProfile -File tools/build_client.ps1 -Target WebGL
+python tools/verify_webgl.py
+node tools/test_city_cache.cjs
+pwsh -NoProfile -File tools/dev_stack.ps1 -WebPort 28749
 
 # 6) 渠道与密钥按 deploy/README.md 由环境注入后再检查生产模板
 docker compose -f deploy/docker-compose.yml config --quiet
@@ -65,7 +69,7 @@ docker compose -f deploy/docker-compose.yml config --quiet
 
 ## 4. 后续接续待办
 
-- 首要阻塞为实际 WebGL 包超限、竖屏与其余风格无定稿、缺少授权玩法对照版本。先核对 [分项实测](docs/DELIVERY_STATUS.md)，不要用旧 ZIP 记录替代构建验收。
+- dao_q 横屏 WebGL 主城首包已达标，沙海、小猪村、探险秘境可按需下载。继续核验真机渠道包、非回环登录、竖屏、其余风格与授权玩法版本。见 [分项实测](docs/DELIVERY_STATUS.md)。
 
 - **真机与多渠道 SDK 签收**：在 PC（Steam/WeGame）、原生移动/鸿蒙与微信/抖音小游戏真机环境核验实际渲染、触控/手柄手感及正式渠道登录/支付回调。
 - 美术只允许本机登录 Codex。见 [母图交接与玩法核对](docs/BASELINE.md)。
