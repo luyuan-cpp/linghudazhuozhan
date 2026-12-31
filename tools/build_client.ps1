@@ -77,10 +77,21 @@ if ($Target -in @("WebGL", "WebTown")) {
     if ($Target -eq "WebTown") { return }
 }
 
+if ($Target -in @("WebGL", "WebGLFull")) {
+    $fullArgs = @((Join-Path $root "tools/build_full.py"), "--unity", $UnityPath)
+    if ($CityCdnBase) { $fullArgs += @("--cdn", $CityCdnBase) }
+    python @fullArgs
+    if ($LASTEXITCODE -ne 0) { throw "Split Unity build failed. Check .local/webcheck/split.log." }
+    python (Join-Path $root "tools/verify_full.py")
+    if ($LASTEXITCODE -ne 0) { throw "Feature archives did not match the source art." }
+    $webDir = Join-Path $root ".local/webcheck/.local/build/webgl"
+    python (Join-Path $root "tools/verify_webgl.py") --source $webDir --publish-full
+    if ($LASTEXITCODE -ne 0) { throw "Full Unity client validation failed. See .local/webgl_full_report.json." }
+    return
+}
+
 $method = switch ($Target) {
-    "WebGLFull"  { "Linghu.Editor.LinghuSceneAndVerifyBuilder.BuildWebGL" }
     "Windows64"  { "Linghu.Editor.LinghuSceneAndVerifyBuilder.BuildWindows64" }
-    "WebGL"      { "Linghu.Editor.LinghuSceneAndVerifyBuilder.BuildWebGL" }
     "VerifyOnly" { "Linghu.Editor.LinghuSceneAndVerifyBuilder.BuildAndVerifyBatch" }
     "CaptureUI"  { "Linghu.Editor.LinghuUi1to1FidelityCapture.CaptureAllBatch" }
 }
@@ -108,7 +119,7 @@ $editorArgs = @(
     "-logFile", ("`"" + $logFile + "`"")
 )
 if ($Target -ne "CaptureUI") { $editorArgs += "-nographics" }
-if ($Target -in @("WebGL", "WebGLFull", "CaptureUI")) { $editorArgs += @("-buildTarget", "WebGL") }
+if ($Target -eq "CaptureUI") { $editorArgs += @("-buildTarget", "WebGL") }
 if ($Target -eq "Windows64") { $editorArgs += @("-buildTarget", "Win64") }
 # CaptureUI runs from an isolated copy. Pin the same build-time catalog for every target.
 $oldCatalog = $env:LH_CITY_CATALOG
@@ -137,11 +148,6 @@ if ($Target -eq "CaptureUI") {
     python (Join-Path $root "tools/visual_scorecard.py") --base $reviewDir --out $reviewDir --strict
     if ($LASTEXITCODE -ne 0) { throw "Visual check failed. Review $reviewDir" }
     Write-Output "CAPTURE_UI_OK $reviewDir/compare.html"
-}
-if ($Target -in @("WebGL", "WebGLFull")) {
-    $webDir = Join-Path $root ".local/build/webgl"
-    python (Join-Path $root "tools/verify_webgl.py") --source $webDir --publish-full
-    if ($LASTEXITCODE -ne 0) { throw "Full Unity client validation failed. See .local/webgl_full_report.json." }
 }
 if ($Target -eq "Windows64") {
     $outExe = Join-Path $root ".local\build\windows64\LinghuDazhuozhan.exe"
