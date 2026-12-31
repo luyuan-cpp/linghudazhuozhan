@@ -179,6 +179,8 @@ def main() -> None:
             env_base = {
                 **os.environ,
                 "LH_ENV": "production",
+                "LH_AI_LLM_REGISTRY": "",
+                "LH_AI_LLM_ENDPOINT": "",
                 "LH_SHARED_SECRET": SECRET,
                 "LH_BATTLE_ADDR": f"127.0.0.1:{battle_port}",
                 "LH_LOBBY_ADDR": f"127.0.0.1:{lobby_port}",
@@ -367,7 +369,7 @@ def main() -> None:
         assert prof_after["pass_xp"] == prof_before["pass_xp"] and "bubble_1189" in prof_after["owned_items"]
         print("[PASS 8/10] Signed settlement callback, duplicate idempotency & atomic restart persistence verified")
 
-        # Stage 9: Extended fair-play features (bookshelf, 1h trial, 4-in-1 choice box, OOTD 85% copy,
+        # Stage 9: Extended fair-play features (bookshelf, one-match trial, 4-in-1 choice box, OOTD 85% copy,
         # sworn pact, party pass dual-affix golden duel room, firework cap, PVE-only revive, chapter 2 Friend Pass)
         code, _, raw = http_req(lobby_url + "/api/v1/auth/login", "POST", {"user_id": "p_party_host", "nickname": "齐天大圣", "platform": "pc_steam"})
         assert code == 200
@@ -378,9 +380,10 @@ def main() -> None:
         auth_ph = {"Authorization": "Bearer " + tok_ph}
         auth_pg = {"Authorization": "Bearer " + tok_pg}
 
-        # 1h free trial on guest never grants permanent ownership
-        code, _, raw = http_req(lobby_url + "/api/v1/wardrobe/trial", "POST", {"item_id": "companion_jade_panda"}, auth_pg)
+        # one-match free trial on guest never grants permanent ownership
+        code, _, raw = http_req(lobby_url + "/api/v1/wardrobe/trial", "POST", {"item_id": "companion_cloud_alpaca"}, auth_pg)
         assert code == 200 and json.loads(raw)["permanent_granted"] is False
+        assert json.loads(raw)["profile"]["single_match_trial_item"] == "companion_cloud_alpaca"
         # 4-in-1 choice box + party host pass + sworn pact + mount + firework + golden scroll on host
         code, _, raw = http_req(lobby_url + "/api/v1/shop/purchase", "POST", {
             "receipt_id": "rc_e2e_cb", "choice_box_id": "choice_spring_treasure_box", "chosen_item_id": "companion_jade_panda"
@@ -432,10 +435,16 @@ def main() -> None:
         assert sd["secondary_affix"] == "chain_fire" and sd["golden_duel_active"] is True
         assert sd["players"][0]["companion_id"] == "companion_jade_panda" and sd["players"][0]["mount_skin_id"] == "mount_golden_pumpkin_cart"
         assert sd["players"][0]["speed"] == sd["players"][1]["speed"] and sd["players"][0]["power"] == sd["players"][1]["power"]
+        assert sd["players"][1]["companion_id"] == "companion_cloud_alpaca"
+        code, _, raw = http_req(lobby_url + "/api/v1/profile", headers=auth_pg)
+        profile = json.loads(raw)["profile"]
+        assert code == 200 and not profile["single_match_trial_item"] and "companion_cloud_alpaca" not in profile["owned_items"]
+        code, _, _ = http_req(lobby_url + "/api/v1/rooms/start", "POST", {"room_id": duel_room}, auth_ph)
+        assert code == 409
         ws_ph.send_json({"cmd": "cast_firework", "seq": 1})
         ws_ph.send_json({"cmd": "resign", "seq": 2})
         ws_ph.close()
-        print("[PASS 9/10] Extended fair-play bookshelf, 1h trial, choice box, OOTD 85% copy, pact, firework, dual-affix golden duel & 0-P2W WS verified")
+        print("[PASS 9/10] Extended fair-play bookshelf, one-match trial, choice box, OOTD 85% copy, pact, firework, dual-affix golden duel & 0-P2W WS verified")
 
         # Stage 10: Auto-cycling Season + Retro Badge, Weekend Cup 0-Stake Prediction + Champion Showcase OOTD,
         # and 15x13 Self-Verified UGC Puzzle Workshop over real WebSocket + HMAC auto-publish settlement

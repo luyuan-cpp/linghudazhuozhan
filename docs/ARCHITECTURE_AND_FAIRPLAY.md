@@ -44,19 +44,19 @@
 - **PC / 主机端**：低价买断本体 + **房主共享内容 DLC（Friend Pass）**（`dlc_spring_expedition_pack` 覆盖第 2 章·机关古窑「机关炉魁」与第 3 章·海湾水宫「潮玉龙君」，第 1 章·盘龙灯会免费；只要房主拥有 DLC，同房 1–4 名零氪好友免费共享开荒）。
 - **小游戏 / 网页端**：服务端 `/api/v1/ads/reward` 与客户端 `LinghuFairPlayGuard` **硬拦截任何 `forced_interstitial` 强制插屏请求（403）**；按周封顶 14 次（无日清打卡）提供 3 个纯自愿激励槽位：`cosmetic_coins`（外观币）、`trial_skin_1match`（单局外观试穿，绝不授永久权）、`coop_revive_once`（仅限合作探险 PVE 单局唯一 1 次自愿续命，PVP 模式双端 403 严禁）+ 一次性低价 **「永久免广告特权卡」**（`perm_ad_free_card`，买断后所有自愿槽位自动 `ad_skipped: true` 跳过广告直领）。
 - **全平台长期营收（明码标价 0 数值直购与社交复购）**：
-  - **经典外观 + 1 小时免费试穿 + 85 折系列补齐**：糖泡皮肤 `1189`/`1445`、经典主角服饰、局部染色色卡（`dye_vermilion_gold`/`dye_celadon_frost`）、**0 数值双阶段陪伴灵伴**（`companion_jade_panda`/`companion_cloud_alpaca`，纯陪打满 3 局自动由幼体长成成年体，零饲料氪金）、**0 数值局内道具变身座驾**（`mount_golden_pumpkin_cart`/`mount_jade_spring_basin`，吃地图免费疾行道具触发专属座驾换肤，全员移速一致）、以及 **一键穿搭码 `LH1:...` 与缺件 85 折抄作业补齐**（`/api/v1/wardrobe/outfit_code` & `/api/v1/wardrobe/copy_outfit`）。
+  - **经典外观 + 一局免费试穿 + 85 折系列补齐**：糖泡皮肤 `1189`/`1445`、经典主角服饰、局部染色色卡（`dye_vermilion_gold`/`dye_celadon_frost`）、**0 数值双阶段陪伴灵伴**（`companion_jade_panda`/`companion_cloud_alpaca`，纯陪打满 3 局自动由幼体长成成年体，零饲料氪金）、**0 数值局内道具变身座驾**（`mount_golden_pumpkin_cart`/`mount_jade_spring_basin`，吃地图免费疾行道具触发专属座驾换肤，全员移速一致）、以及 **一键穿搭码 `LH1:...` 与缺件 85 折抄作业补齐**（`/api/v1/wardrobe/outfit_code` & `/api/v1/wardrobe/copy_outfit`）。
   - **明码「四选一自选匣」与心意纪念徽章**：`choice_spring_treasure_box`（绝不抽卡，防重复已拥有项）+ `tea_for_dev_badge`（6 元请作者喝杯热茶纯纪念徽章）。
   - **「永不绝版书架制」游历通行证**：`pass_spring_vol1` + `pass_lantern_vol2` 多期并行（硬锁 `never_expires == true`），支持 `/api/v1/pass/select` 0 消耗自由切换在研卷，满点溢出自动顺延至下一本未满手记，绝不赛季清零。
   - **多人社交情绪与派对排面**：
     - **开黑视觉共鸣共享**：任意队友装备 `resonance_spring_wealth_hall`，全房 1–4 人共享招财主题场；
-    - **派对房主轻享卡（30天/90天，180天叠加上限，绝不拆日领）**：解锁**双词缀对称混搭自定义房**（零氪好友免费进房畅玩）与每周 3 次额外随心 1 小时试穿；
+    - **派对房主轻享卡（30天/90天，180天叠加上限，绝不拆日领）**：解锁**双词缀对称混搭自定义房**（零氪好友免费进房畅玩）与每周 3 次额外随心 一局试穿；
     - **同心搭子/金兰契约（`pact_sworn_bond`，1 人买双人用）**：同队互救水泡触发专属 `bond_rescue` 合体救援演出（0 数值）；
     - **全房同乐庆功烟花（`item_celebration_firework`）**：房内/局内燃放全房沾喜气领外观币（个人周上限 300 铜钱防蹲点刷币，单局上限 5 发防遮挡）；
     - **2 元朱金公开战帖（`item_golden_duel_scroll`）**：开局成功才实扣（流局零损），大厅金色横幅置顶与公开围观标记（0 数值、0 对赌）。
   - **竞技清晰模式（`competitive_clarity_mode`）**：客户端一键切换并云同步，确保大型外观、染色、座驾与灵伴绝不遮挡 15×13 格子走位与水泡判定视野。
   - **零 FOMO 长线耐玩与自发社区裂变（全栈闭环）**：
     - **6 季自动轮换与往期徽章回溯（`/api/v1/season/state` & `/api/v1/season/retro_target`）**：每 28 天确定性自动轮换主题词缀与徽章（单季 12 分封顶，溢出积分自动回溯解锁任意未拥有往期徽章，绝不绝版、绝不催肝）；
-    - **周末道场杯 0 押注助威与冠军橱窗抄穿搭（`/api/v1/cup/state`、`/api/v1/cup/predict`、`/api/v1/cup/showcase_register`）**：双端硬锁 `stake_cost == 0 && gambling == false`，冠军可登记 `LH1:...` 穿搭码供全服免费 1 小时试穿或 85 折缺件补齐；
+    - **周末道场杯 0 押注助威与冠军橱窗抄穿搭（`/api/v1/cup/state`、`/api/v1/cup/predict`、`/api/v1/cup/showcase_register`）**：双端硬锁 `stake_cost == 0 && gambling == false`，冠军可登记 `LH1:...` 穿搭码供全服免费 一局试穿或 85 折缺件补齐；
     - **15×13 自证残局工坊（`/api/v1/workshop/{list,save,play,like}` + `server-battle` `workshop_puzzle`）**：作者必须亲手通过权威战斗服通关验证后才自动发布（任何修改即递增 `spec_revision` 回退草稿，杜绝无解烂图），零数值工坊地砖皮肤 `workshop_tile_wealth_temple` 仅作氛围装饰，残局不产金币/经验防通胀。
 
 ---
