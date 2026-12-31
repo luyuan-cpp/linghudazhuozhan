@@ -5,6 +5,7 @@ import hashlib
 import http.server
 import json
 import re
+import tempfile
 from pathlib import Path
 import threading
 import urllib.request
@@ -15,12 +16,20 @@ LIMIT = 4 * 1024 * 1024
 
 
 class WebHandler(http.server.SimpleHTTPRequestHandler):
-    def __init__(self, *args, cdn, **kwargs):
+    def __init__(self, *args, cdn, full=None, **kwargs):
         self.cdn = cdn
+        self.full = full
         super().__init__(*args, **kwargs)
 
     def send_head(self):
         path = urllib.parse.urlsplit(self.path).path
+        if self.full is not None and path.startswith("/full/"):
+            rel = urllib.parse.unquote(path[6:]) or "index.html"
+            file = (self.full / rel).resolve()
+            if not file.is_relative_to(self.full) or not file.is_file():
+                self.send_error(404)
+                return None
+            return self.serve_file(file)
         if not path.startswith("/cdn/themes/"):
             return super().send_head()
         # Serve only published city archives and catalogs, never list or traverse the CDN.
@@ -33,6 +42,9 @@ class WebHandler(http.server.SimpleHTTPRequestHandler):
         if not file.is_relative_to(self.cdn) or not file.is_file():
             self.send_error(404)
             return None
+        return self.serve_file(file)
+
+    def serve_file(self, file):
         stream = file.open("rb")
         self.send_response(200)
         self.send_header("Content-Type", self.guess_type(str(file)))
@@ -60,9 +72,10 @@ class WebHandler(http.server.SimpleHTTPRequestHandler):
         return super().guess_type(path)
 
 
-def server(folder, port=0, cdn=ROOT / 'cdn-dist/themes'):
+def server(folder, port=0, cdn=ROOT / 'cdn-dist/themes', full=None):
     return http.server.ThreadingHTTPServer(("127.0.0.1", port),
-            functools.partial(WebHandler, directory=str(folder), cdn=cdn.resolve()))
+            functools.partial(WebHandler, directory=str(folder), cdn=cdn.resolve(),
+                              full=full.resolve() if full else None))
 
 
 def verify(folder):
@@ -73,6 +86,13 @@ def verify(folder):
                       and f.name.removesuffix(".br").removesuffix(".gz").endswith(suffix)]
         if len(candidates) != 1 or candidates[0].name not in index:
             raise ValueError(f"missing, stale or ambiguous build file: {suffix}")
+    if (folder / "town.json").exists():
+        manifest = json.loads((folder / "town.json").read_text(encoding="utf-8"))
+        required = {"town.woff", "town.js", "online.js", "cities.js",
+                    *manifest["art"].values(), *manifest["sounds"].values()}
+        included = {f.relative_to(folder).as_posix() for f in files}
+        if not required <= included or any(f.endswith(".zip") for f in included):
+            raise ValueError("Incomplete town or remote city included in initial package")
     report = []
     with server(folder) as httpd:
         thread = threading.Thread(target=httpd.serve_forever, daemon=True)
@@ -95,27 +115,59 @@ def verify(folder):
     return dict(files=report, distribution_bytes=total, limit_bytes=LIMIT, under_limit=total<=LIMIT)
 
 
+def publish(folder, full=False):
+    audit = verify(folder)
+    label = "full_" if full else ""
+    out = ROOT / f".local/webgl_{label}report.json"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps(audit, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(f"WEBGL_HTTP_OK files={len(audit['files'])} bytes={audit['distribution_bytes']} full={full}")
+    if not full and not audit["under_limit"]:
+        raise ValueError("WEBGL_OVER_BUDGET: initial package exceeds 4 MiB")
+    dest = ROOT / "client/Builds" / ("WebGLFull" if full else "WebGL")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.resolve() != dest or dest.is_symlink() or not dest.resolve().is_relative_to(ROOT):
+        raise ValueError("Unexpected build destination")
+    if dest.exists():
+        # Only replace recognized outputs. Preserve the previous build when its file set changes.
+        known = {x["file"] for x in audit["files"]}
+        old = {f.relative_to(dest).as_posix() for f in dest.rglob("*") if f.is_file()}
+        if any(f.is_symlink() or not f.resolve().is_relative_to(dest) for f in dest.rglob("*")):
+            raise ValueError("Build includes a link outside the output")
+        if old - known:
+            if not (dest / "index.html").is_file() or not (dest / "Build").is_dir():
+                raise ValueError("Destination is not an existing Unity build")
+            verify(dest)
+            archive = Path(tempfile.mkdtemp(prefix="previous-webgl-", dir=out.parent)).resolve()
+            if not archive.is_relative_to(ROOT / ".local"):
+                raise ValueError("Unexpected archive path")
+            dest.rename(archive / dest.name)
+            print("Previous build preserved in", archive.relative_to(ROOT))
+    shutil.copytree(folder, dest, dirs_exist_ok=True)
+    if verify(dest) != audit:
+        raise ValueError("local build copy mismatch")
+    return audit
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", type=Path, default=ROOT / "client/Builds/WebGL")
     parser.add_argument("--publish-local", action="store_true")
     parser.add_argument("--serve", type=int, metavar="PORT")
+    parser.add_argument("--publish-full", action="store_true", help="Stage the optional full client separately")
+    parser.add_argument("--full-source", type=Path, default=ROOT / "client/Builds/WebGLFull")
     args = parser.parse_args()
     if args.serve:
-        with server(args.source, args.serve) as httpd:
+        with server(args.source, args.serve, full=args.full_source) as httpd:
             print(f"Local WebGL: http://127.0.0.1:{httpd.server_port}/", flush=True)
             httpd.serve_forever()
         return
+    if args.publish_local or args.publish_full:
+        if args.publish_local and args.publish_full:
+            parser.error("Choose one output")
+        publish(args.source, full=args.publish_full)
+        return
     audit = verify(args.source)
-    if args.publish_local:
-        dest = ROOT / "client/Builds/WebGL"
-        if dest.exists():
-            known = {x["file"] for x in audit["files"]}
-            if any(f.relative_to(dest).as_posix() not in known for f in dest.rglob("*") if f.is_file()):
-                raise ValueError("unexpected files under client/Builds/WebGL, refusing to overwrite")
-        shutil.copytree(args.source, dest, dirs_exist_ok=True)
-        if verify(dest) != audit:
-            raise ValueError("local build copy mismatch")
     out = ROOT / ".local/webgl_report.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(audit, indent=2) + "\n", encoding="utf-8", newline="\n")

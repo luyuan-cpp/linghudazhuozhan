@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("Windows64", "WebGL", "VerifyOnly", "CaptureUI")]
+    [ValidateSet("Windows64", "WebGL", "WebTown", "WebGLFull", "VerifyOnly", "CaptureUI")]
     [string]$Target = "Windows64",
     [string]$UnityPath = "",
     [ValidateSet("dao_q", "coc_cartoon", "native")]
@@ -21,7 +21,7 @@ if ($Orientation) { $themeArgs += @("-Orientation", $Orientation) }
 python (Join-Path $root "tools/build_theme_packs.py") @themeArgs
 if ($LASTEXITCODE -ne 0) { throw "Theme staging failed. Check approvals and city mapping." }
 
-if (-not $SkipArtSync) {
+if (-not $SkipArtSync -and $Target -ne "WebTown") {
     Write-Output "[1/3] Syncing art & verifying <4MiB CDN boot package..."
     python (Join-Path $root "tools\sync_art_to_unity.py")
     if ($LASTEXITCODE -ne 0) { throw "sync_art_to_unity.py failed" }
@@ -64,7 +64,15 @@ if ([string]::IsNullOrWhiteSpace($UnityPath) -or -not (Test-Path $UnityPath)) {
     throw "Unity Editor not found. Set UNITY_EDITOR_EXE or pass -UnityPath <path-to-Unity.exe>."
 }
 
+if ($Target -in @("WebGL", "WebTown")) {
+    Write-Output "Building playable WebGL town (4 MiB hard limit)..."
+    python (Join-Path $root "tools/build_town.py") --unity $UnityPath
+    if ($LASTEXITCODE -ne 0) { throw "Town build failed. Check .local/town/build.log and the WebGL budget." }
+    if ($Target -eq "WebTown") { return }
+}
+
 $method = switch ($Target) {
+    "WebGLFull"  { "Linghu.Editor.LinghuSceneAndVerifyBuilder.BuildWebGL" }
     "Windows64"  { "Linghu.Editor.LinghuSceneAndVerifyBuilder.BuildWindows64" }
     "WebGL"      { "Linghu.Editor.LinghuSceneAndVerifyBuilder.BuildWebGL" }
     "VerifyOnly" { "Linghu.Editor.LinghuSceneAndVerifyBuilder.BuildAndVerifyBatch" }
@@ -94,7 +102,7 @@ $editorArgs = @(
     "-logFile", ("`"" + $logFile + "`"")
 )
 if ($Target -ne "CaptureUI") { $editorArgs += "-nographics" }
-if ($Target -in @("WebGL", "CaptureUI")) { $editorArgs += @("-buildTarget", "WebGL") }
+if ($Target -in @("WebGL", "WebGLFull", "CaptureUI")) { $editorArgs += @("-buildTarget", "WebGL") }
 if ($Target -eq "Windows64") { $editorArgs += @("-buildTarget", "Win64") }
 # CaptureUI runs from an isolated copy. Pin the same build-time catalog for every target.
 $oldCatalog = $env:LH_CITY_CATALOG
@@ -124,10 +132,10 @@ if ($Target -eq "CaptureUI") {
     if ($LASTEXITCODE -ne 0) { throw "Visual check failed. Review $reviewDir" }
     Write-Output "CAPTURE_UI_OK $reviewDir/compare.html"
 }
-if ($Target -eq "WebGL") {
+if ($Target -in @("WebGL", "WebGLFull")) {
     $webDir = Join-Path $root ".local/build/webgl"
-    python (Join-Path $root "tools/verify_webgl.py") --source $webDir --publish-local
-    if ($LASTEXITCODE -ne 0) { throw "WebGL distribution validation failed. See .local/webgl_report.json." }
+    python (Join-Path $root "tools/verify_webgl.py") --source $webDir --publish-full
+    if ($LASTEXITCODE -ne 0) { throw "Full Unity client validation failed. See .local/webgl_full_report.json." }
 }
 if ($Target -eq "Windows64") {
     $outExe = Join-Path $root ".local\build\windows64\LinghuDazhuozhan.exe"

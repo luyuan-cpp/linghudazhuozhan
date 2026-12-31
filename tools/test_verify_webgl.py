@@ -55,6 +55,41 @@ class WebGLDistribution(unittest.TestCase):
                 httpd.shutdown()
                 worker.join()
 
+    def test_full_player_is_optional_and_isolated(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            full = Path(tmp)
+            (full / "index.html").write_bytes(b"optional")
+            (full / "full.wasm.br").write_bytes(b"compressed")
+            with server(self.root, full=full) as httpd:
+                worker = threading.Thread(target=httpd.serve_forever, daemon=True)
+                worker.start()
+                try:
+                    origin = f"http://127.0.0.1:{httpd.server_port}"
+                    with urllib.request.urlopen(origin + "/full/", timeout=3) as reply:
+                        self.assertEqual(reply.read(), b"optional")
+                    with urllib.request.urlopen(origin + "/full/full.wasm.br", timeout=3) as reply:
+                        self.assertEqual(reply.headers["Content-Encoding"], "br")
+                        self.assertEqual(reply.headers["Content-Type"], "application/wasm")
+                    with self.assertRaises(urllib.error.HTTPError) as exc:
+                        urllib.request.urlopen(origin + "/full/%2e%2e/index.html", timeout=3)
+                    exc.exception.close()
+                    self.assertEqual(exc.exception.code, 404)
+                finally:
+                    httpd.shutdown()
+                    worker.join()
+            self.assertEqual(len(verify(self.root)["files"]), 5)
+
+    def test_town_rejects_missing_asset_and_bundled_city(self):
+        (self.root / "town.json").write_text('{"art":{"town":"image.webp"},"sounds":{}}')
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            verify(self.root)
+        for name in ("town.woff", "town.js", "cities.js", "online.js", "image.webp"):
+            (self.root / name).write_bytes(b"test")
+        self.assertTrue(verify(self.root)["under_limit"])
+        (self.root / "pig.zip").write_bytes(b"city")
+        with self.assertRaisesRegex(ValueError, "remote city"):
+            verify(self.root)
+
     def test_broken_export(self):
         (self.root / "Build/demo.wasm.br").unlink()
         with self.assertRaisesRegex(ValueError, "wasm"):
