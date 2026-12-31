@@ -17,7 +17,7 @@ STAGE = ROOT / ".local/webcheck"
 ART = ROOT / "art/runtime"
 DIST = ROOT / "cdn-dist/themes"
 LABELS = {"board": "对战场景", "heroes": "角色动作", "effects": "战斗特效",
-          "results": "结算演出", "monsters": "秘境动作", "journal": "手记与工坊"}
+          "results": "结算演出", "crest": "手记与胜利徽章", "monsters": "秘境动作", "journal": "灯笼挂饰"}
 MAX_PACK = 8 * 1024**2
 
 
@@ -28,6 +28,9 @@ def group(key):
             "effects/bubbles/skins/1189/00.png", "effects/bubbles/skins/1445/00.png",
             "ui/spring-mode-badges-v1/classic.png"):
         return "local"
+    # The journal also displays the victory crest. Opening it must not pull a settlement panel.
+    if key == "ui/spring-festival-v2/results/victory.png":
+        return "crest"
     if key.startswith(("ui/commercial-1to1/settlement/", "ui/spring-festival-v2/results/", "ui/results/")):
         return "results"
     if key == "ui/spring-festival-v1/ornaments/lantern.png":

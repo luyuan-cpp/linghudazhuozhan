@@ -55,7 +55,7 @@ def check_trace(rows, full, packages, exploration):
             raise ValueError("Unexpected download in lobby or replay")
     if any(Counter(r["path"] for r in cold)[path] != 1 for path in paths if path.startswith("/full/Build/")):
         raise ValueError("Missing or duplicate cold player file")
-    classic = [packages[k] for k in ("board", "heroes", "effects", "results")]
+    classic = [packages[k] for k in ("board", "heroes", "effects", "results", "crest")]
     extra = [exploration, packages["monsters"]]
     if first[cut:] != [dict(path="/cdn/themes/" + p["url"], body=p["bytes"]) for p in classic + extra]:
         raise ValueError("Unexpected archive set or order")
