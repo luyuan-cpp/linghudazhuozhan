@@ -1,6 +1,6 @@
 # 《灵葫大作战》全栈交付与换电脑无缝接续清单 (`HANDOFF_PROGRESS.md`)
 
-> 本轮接续基线见下表，旧验收记录日期为 2026-12-10 · 所有仓库统一归属美术对应账号 **`luyuan-cpp`**。
+> 先看 [本轮实测与未通过项](docs/DELIVERY_STATUS.md) 和 [四屏像素评分卡](docs/VISUAL_SCORECARD.md)。下表为 2026-12-31 核验版本。第 2 节是 2026-12-10 的历史记录，旧结论不用于本轮签收。
 
 > 现有四张横屏稿，竖屏与另外两套主题尚未定稿。素材 ZIP 尺寸不能证明 WebGL 整包达标。平台服基于上游快照独立建仓，按基线差异选取修复，不直接合并无共同祖先的分支。
 
@@ -10,9 +10,9 @@
 |---|---|---|---|---|
 | 主控仓 | `https://github.com/luyuan-cpp/linghudazhuozhan` | Public | `main` | 随本次主控仓提交更新 |
 | 美术子模块 (`art/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-art` | **Private (LFS)** | `main` | `e115459ce6060928ff21856f594eabe3ab1e3454` |
-| Unity 客户端 (`client/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-client` | Public | `main` | `6145a51acb7a29852faf2bd578132bb9f882747e` |
-| 平台服 (`server-platform/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-platform` | Public | `main` | `103e1f6b623e60ee57a0d465072858bd8ed63d42` |
-| 独立战斗服 (`server-battle/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-battle` | Public | `main` | `20cf7304bcf65d4c8ce06d81b161a0fe89852ebc` |
+| Unity 客户端 (`client/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-client` | Public | `main` | `924a14d0c0a3bbbe85a5877e9b4bc8575ecda048` |
+| 平台服 (`server-platform/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-platform` | Public | `main` | `4bd154e05850c0d40f4bf48d5d8168e54ace5e35` |
+| 独立战斗服 (`server-battle/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-battle` | Public | `main` | `10f414be0e58b14b73d73f3d64bc4ec780bb2370` |
 
 - **美术源私库基线**：`luyuan-cpp/qqtang-daoist-art-backup` 提交 `d48dead250316a4634682859f579f304601e0596`（全量 377 张地图 721 条路径成品齐备，末批补齐 8 条原生图形路径 / 49 帧位，原仓 113/113 测试通过）。
 - **平台服上游基线**：`luyuan-cpp/xuanming-server-mmo` `main` 提交 `921f7e89ce37e5382bf6974b1b87fd76a054f088`（零修改任何上游原有文件）。
@@ -46,21 +46,26 @@ cd linghudazhuozhan
 # 2) 为 server-platform 挂接上游 xuanming-server-mmo 同步远端
 pwsh ./tools/setup_remotes.ps1
 
-# 3) 同步运行美术并生成 < 4 MiB 小游戏首包与 CDN 分包清单
+# 3) 同步运行美术，生成素材 ZIP 与 CDN 分包清单。实际 WebGL 体积单独验证。
 python ./tools/sync_art_to_unity.py
 python ./tools/build_cdn_bundles.py
 
-# 4) 运行全栈生产模式 E2E（需 Go 1.24+、Python 3.11+）
+python ./tools/build_theme_packs.py
+python ./tools/verify_theme_delivery.py
+
+# 4) 验证生产拒启条件，再用沙箱账号运行双服联调（Go 1.24+、Python 3.11+）
 python ./tools/e2e_fullstack_test.py
 
 # 5) 本地一键拉起联调双服（:19500 战斗服 + :19480 平台服），再用 Unity 7000.0.0b2 打开 client/
 pwsh ./tools/dev_stack.ps1
 
-# 6) 生产 Linux 一键 Docker 启动
-LH_SHARED_SECRET="<32位以上随机密钥>" LH_PUBLIC_WS_URL="wss://your-domain" docker compose -f deploy/docker-compose.yml up -d --build
+# 6) 渠道与密钥按 deploy/README.md 由环境注入后再检查生产模板
+docker compose -f deploy/docker-compose.yml config --quiet
 ```
 
 ## 4. 后续接续待办
+
+- 首要阻塞为实际 WebGL 包超限、竖屏与其余风格无定稿、缺少授权玩法对照版本。先核对 [分项实测](docs/DELIVERY_STATUS.md)，不要用旧 ZIP 记录替代构建验收。
 
 - **真机与多渠道 SDK 签收**：在 PC（Steam/WeGame）、原生移动/鸿蒙与微信/抖音小游戏真机环境核验实际渲染、触控/手柄手感及正式渠道登录/支付回调。
 - 美术只允许本机登录 Codex。见 [母图交接与玩法核对](docs/BASELINE.md)。

@@ -4,6 +4,8 @@
 
 > 换电脑无缝接续与全量核验清单见 [`HANDOFF_PROGRESS.md`](HANDOFF_PROGRESS.md)；服务端架构评估、全平台适配与良心商业化设计见 [`docs/ARCHITECTURE_AND_FAIRPLAY.md`](docs/ARCHITECTURE_AND_FAIRPLAY.md)。
 
+> **当前为本地联调版。** [交付状态与复测](docs/DELIVERY_STATUS.md) · [画面对照与评分](docs/VISUAL_SCORECARD.md) · [平衡数据](docs/BALANCE_SIM.md) · [渠道与部署](deploy/README.md)。WebGL 发行包超过 4 MiB，三风格和渠道上线尚未验收。
+
 ## 仓库与 Submodule 结构（统一归属美术对应账号 `luyuan-cpp`）
 
 | 目录 | 子模块仓库 | 职责 |
@@ -32,11 +34,15 @@ python ./tools/build_cdn_bundles.py
 # 5. 一键编译并启动本地双服（lh-battle :19500 + lh-lobby :19480）
 pwsh ./tools/dev_stack.ps1
 
-# 6. 运行生产模式跨仓真实全栈 E2E 联调（零 pip 依赖，LH_ENV=production 共 10 阶段）
+# 6. 在另一终端执行十阶段双服联调，生产模式验证拒启条件，业务链路用隔离沙箱
 python ./tools/e2e_fullstack_test.py
 ```
 
 ## Unity 接入与批处理验证
+
+已构建本地网页包时，使用 `pwsh -NoProfile -File tools/dev_stack.ps1 -WebPort 28749` 一次启动两服与网页。此命令代替单独运行 dev_stack，需先释放同一组端口。打开 [本机预览](http://127.0.0.1:28749/)。先点「登录灵葫堂」，看到已登录后再进竞技。直接点「离线演武」可本地体验。
+
+`pwsh -NoProfile -File tools/build_client.ps1 -Target CaptureUI` 可生成独立副本及对照页面。需要 Python 3.11+、Pillow、NumPy 和 Unity WebGL 模块。`-Target WebGL` 会在发布本地测试副本后单独检查实际体积，超限会返回失败。
 
 1. 使用 **Unity 7000.0.0b2** 打开 `client/`。
 2. `Assets/Editor/LinghuArtAssetPostprocessor.cs` 自动读取 `Assets/Art/ui/controls/nine_slice_borders.json` 为全部 17 项春节 UI 控件写入精确九宫格边距，并应用 Android/iOS ASTC 6x6 与 WebGL 贴图压缩策略。
