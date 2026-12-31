@@ -11,11 +11,11 @@
   - **4 套人格模板**：`rusher`（莽夫压迫）/ `farmer`（发育老六）/ `trickster`（拉扯老油条）/ `partner`（单人合作探险自动配搭子，优先救人、踩机关破 Boss、让道具给人类，抢包山支持 `escort_bun` 护送）。
   - **合作探险 PVE 博弈**：小怪分 `chaser` / `flanker`（提前 2 格包抄）/ `harasser`（施压被困玩家）且会绕开即爆火线；三章 Boss（盘龙铜灯兽 / 机关炉魁 / 潮玉龙君）带清晰读招前摇（`boss_telegraph`）、半血狂暴躲泡阵（`boss_enrage`）与地图 4 组机关破防联动（`boss_trigger_stun`）。
 - **慢脑（可选免费大模型异步战术导演，非阻塞）**：位于 `server-battle/internal/ai/llm_director.go`。
-  - 每 `8s`（可配 `4–60s`）在独立 goroutine 发送 ~150 tokens 极简战局摘要给任意 **OpenAI Chat Completions 兼容免费大模型**，动态调整 AI 人格偏置、Boss 战术风格、拟人 `emote` 与简短道家新春台词（`ai_callout`）。
+  - 每 `8s`（可配 `4–60s`）在独立 goroutine 发送 ~150 tokens 极简战局摘要给通过校验的兼容模型，动态调整 AI 人格偏置、Boss 战术风格、拟人 `emote` 与简短道家新春台词（`ai_callout`）。
   - **0 阻塞 + 熔断兜底**：单次超时默认 `2500ms`，连续失败 3 次自动熔断 `30s`，断网/429 限流/未配置时快脑无缝接管，绝不影响 20Hz 手感。
   - **0-P2W 硬红线**：慢脑只能改策略倾向与表情，服务端硬校验禁止改写任何移速/泡数/威力/铜针数值。
 
-## 2. 一键接入任意免费大模型（全环境变量，严禁写入明文 Key）
+## 2. 接入可验证的免费模型（全环境变量，严禁写入明文 Key）
 
 不配置任何 `LH_AI_LLM_*` 环境变量时，战斗服自动以纯快脑运行。需要开启慢脑时，只需在启动 `lh-battle` 前设置 2–3 个环境变量即可（换电脑克隆后同样适用）：
 
@@ -31,23 +31,18 @@ $env:LH_AI_LLM_MODEL    = "qwen2.5:3b"
 pwsh ./tools/dev_stack.ps1
 ```
 
-### 方案 B：云端免费额度 API（均走标准 OpenAI 兼容端点）
+### 方案 B · 按序选择和热更新
 
-| 免费平台 | `LH_AI_LLM_ENDPOINT` | 推荐免费模型 `LH_AI_LLM_MODEL` |
-|---|---|---|
-| 智谱 BigModel（免费版） | `https://open.bigmodel.cn/api/paas/v4/chat/completions` | `glm-4-flash` |
-| Groq（极速免费层） | `https://api.groq.com/openai/v1/chat/completions` | `llama-3.1-8b-instant` |
-| 硅基流动 SiliconFlow | `https://api.siliconflow.cn/v1/chat/completions` | `Qwen/Qwen2.5-7B-Instruct` |
-| OpenRouter（`:free` 路由） | `https://openrouter.ai/api/v1/chat/completions` | 任选带 `:free` 后缀模型 |
+在主控仓根目录运行以下命令。默认离线，启用注册表后优先于单源环境变量。远端凭证只通过环境变量注入，切勿写入配置。
 
-示例（PowerShell，仅在当前终端会话注入 Key，严禁提交到仓库）：
-```powershell
-$env:LH_AI_LLM_ENDPOINT     = "https://open.bigmodel.cn/api/paas/v4/chat/completions"
-$env:LH_AI_LLM_MODEL        = "glm-4-flash"
-$env:LH_AI_LLM_API_KEY      = "<你的免费API Key>"
-$env:LH_AI_LLM_INTERVAL_SEC = "8"
-$env:LH_AI_LLM_TIMEOUT_MS   = "2500"
+~~~powershell
+$env:LH_AI_LLM_REGISTRY = (Resolve-Path ./server-battle/config/free_llm_providers.json).Path
 pwsh ./tools/dev_stack.ps1
-```
+~~~
 
-启动后访问 `GET http://127.0.0.1:19500/healthz`，若返回 `"llm_director_enabled": true` 及对应 `"llm_model"` 即代表免费大模型慢脑已生效。
+- 每次异步决策读取 providers，按数组顺序尝试，修改文件下一次决策生效。每个地址只允许出现一次。请求使用各自 keyEnv，未配置密钥的远端自动跳过。禁止 Gemini 和已知的云端模型别名。
+- model 为 auto 时发现同一服务的 models 列表，缓存五分钟。prefer 指定经过评估的能力顺序，未列出的候选按创建时间排序。发布日期无法证明能力最强。
+- 直连仅接受本机回环和 OpenRouter 的 :free 型号。其余已登记云端必须在列表明示输入、输出均为零价，缺少价格或出现非零计费字段即跳过。账号赠送额度不能保证永久免费。未验证外部服务的实际可用性。
+- 注册表模式单源失败立即冷却，默认 30 秒。整个请求最多三个单源超时窗口。健康检查的 llm_director_enabled 表示配置已启用，llm_model 记录最近选择或 local-coach。缓存和网络访问均不占用战斗线程。
+- 决策自采样起最多 18 秒有效。回包及每帧检查角色受困、阵亡、包子归属、比分、波次、首领登场与狂暴。局势改变就恢复本地人格和策略，不保留过期权重。模型收不到房号。
+- 回归测试用 go -C server-battle test ./... 和 python tools/test_free_llm_director.py。后者默认只访问本机模拟服务。

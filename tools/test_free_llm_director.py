@@ -178,6 +178,7 @@ def main() -> None:
             "LH_ENV": "development",
             "LH_SHARED_SECRET": SECRET,
             "LH_BATTLE_ADDR": f"127.0.0.1:{battle_port}",
+            "LH_AI_LLM_REGISTRY": "",
             "LH_AI_LLM_ENDPOINT": endpoint,
             "LH_AI_LLM_MODEL": model,
             "LH_AI_LLM_API_KEY": api_key,
