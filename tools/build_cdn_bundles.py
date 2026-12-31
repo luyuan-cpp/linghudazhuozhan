@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Build < 4 MiB minigame initial boot bundle + remote CDN bundle manifest for 《灵葫大作战》.
 
-Guarantees WeChat / Douyin / Kuaishou / QQ / Bilibili / Alipay / Quick Games / Discord /
-YouTube Playables / Poki / CrazyGames / Telegram Mini Apps first-package compliance while
-streaming full heroes, creatures, maps, Spring Festival UI, and audio on demand from CDN.
+This checks only the legacy asset ZIP. Run verify_webgl.py on the compiled player
+for actual distribution size and HTTP checks.
 """
 
 from __future__ import annotations
