@@ -2,7 +2,7 @@
 
 > 先看 [本轮实测与未通过项](docs/DELIVERY_STATUS.md) 和 [七个状态的像素评分卡](docs/VISUAL_SCORECARD.md)。下表为 2026-12-31 核验版本。第 2 节是 2026-12-10 的历史记录，旧结论不用于本轮签收。
 
-> [主城冷启动](docs/reports/webgl_cold_572663b.json) 实测 4,128,999 B。完整版另行加载。现有四张横屏稿，竖屏与另外两套主题尚未定稿。平台服基于上游快照独立建仓，按基线差异选取修复，不直接合并无共同祖先的分支。
+> [主城冷启动](docs/reports/webgl_cold_9d4e20c.json) 实测 4,138,080 B。[完整大厅分包](docs/reports/webgl_split_c1231c3.json) 单独冷启动 19,641,404 B。微信与抖音[小游戏预览主包](docs/reports/mini_9d4e20c.json) 各 2,705,660 B，未做渠道编译。现有四张横屏稿，竖屏与另外两套主题尚未定稿。平台服基于上游快照独立建仓，按基线差异选取修复，不直接合并无共同祖先的分支。
 
 ## 1. 仓库矩阵与远端核验 Commit SHA
 
@@ -10,8 +10,8 @@
 |---|---|---|---|---|
 | 主控仓 | `https://github.com/luyuan-cpp/linghudazhuozhan` | Public | `main` | 随本次主控仓提交更新 |
 | 美术子模块 (`art/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-art` | **Private (LFS)** | `main` | `e115459ce6060928ff21856f594eabe3ab1e3454` |
-| Unity 客户端 (`client/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-client` | Public | `main` | `2008f779e36c69ffa97e6e8f9e06126a5f1d2d9d` |
-| 平台服 (`server-platform/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-platform` | Public | `main` | `4bd154e05850c0d40f4bf48d5d8168e54ace5e35` |
+| Unity 客户端 (`client/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-client` | Public | `main` | `c1231c33d87e5fe6074f4faf602d51f7807ae385` |
+| 平台服 (`server-platform/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-platform` | Public | `main` | `853615878e079e4997fe1e97c11a96f581a017fb` |
 | 独立战斗服 (`server-battle/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-battle` | Public | `main` | `10f414be0e58b14b73d73f3d64bc4ec780bb2370` |
 
 - **美术源私库基线**：`luyuan-cpp/qqtang-daoist-art-backup` 提交 `d48dead250316a4634682859f579f304601e0596`（全量 377 张地图 721 条路径成品齐备，末批补齐 8 条原生图形路径 / 49 帧位，原仓 113/113 测试通过）。
@@ -60,7 +60,10 @@ python ./tools/e2e_fullstack_test.py
 python -m pip install fonttools==4.69.1
 pwsh -NoProfile -File tools/build_client.ps1 -Target WebGL
 python tools/verify_webgl.py
+python tools/verify_full.py
+python tools/build_minigames.py
 node tools/test_city_cache.cjs
+# 双服就绪后在另一个终端执行 node tools/test_mini_runtime.cjs --live
 pwsh -NoProfile -File tools/dev_stack.ps1 -WebPort 28749
 
 # 6) 渠道与密钥按 deploy/README.md 由环境注入后再检查生产模板

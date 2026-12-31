@@ -1,0 +1,120 @@
+{
+  "lobby_body_bytes": 19641404,
+  "classic_bytes": 20088241,
+  "expedition_extra_bytes": 5001276,
+  "replay_zip_bytes": 0,
+  "cold": [
+    {
+      "path": "/full/",
+      "body": 6395
+    },
+    {
+      "path": "/full/TemplateData/style.css",
+      "body": 1666
+    },
+    {
+      "path": "/full/Build/webgl.loader.js",
+      "body": 27909
+    },
+    {
+      "path": "/full/TemplateData/unity-logo-title-footer.png",
+      "body": 1151
+    },
+    {
+      "path": "/full/TemplateData/fullscreen-button.png",
+      "body": 175
+    },
+    {
+      "path": "/full/Build/webgl.framework.js.br",
+      "body": 70478
+    },
+    {
+      "path": "/full/TemplateData/unity-logo-dark.png",
+      "body": 3042
+    },
+    {
+      "path": "/full/TemplateData/progress-bar-empty-dark.png",
+      "body": 96
+    },
+    {
+      "path": "/full/TemplateData/progress-bar-full-dark.png",
+      "body": 74
+    },
+    {
+      "path": "/full/TemplateData/favicon.ico",
+      "body": 2305
+    },
+    {
+      "path": "/full/Build/webgl.wasm.br",
+      "body": 6202356
+    },
+    {
+      "path": "/full/Build/webgl.data.br",
+      "body": 13324058
+    },
+    {
+      "path": "/full/StreamingAssets/cdn_manifest.json",
+      "body": 1699
+    }
+  ],
+  "downloads": [
+    {
+      "path": "/cdn/themes/50257e5a800d1be613a778b50168e0640a20cf479f0a5a99f43ce4cd0e1debea/pack_dao_q_feature_board.zip",
+      "body": 6831660
+    },
+    {
+      "path": "/cdn/themes/8ea2eb3c6e86112f513393121284693c7cf319eb6fb7661e3c39f12768c3d481/pack_dao_q_feature_heroes.zip",
+      "body": 4219382
+    },
+    {
+      "path": "/cdn/themes/302bdcc4f996e5e330b4027f489c38bca5679bd0bbc99801c75b724dcb077225/pack_dao_q_feature_effects.zip",
+      "body": 6014473
+    },
+    {
+      "path": "/cdn/themes/fb4fd0eabb71946136419b57fe16dd77e0f838b0950946d6b3ec9e4a8bb20f50/pack_dao_q_feature_results.zip",
+      "body": 2736406
+    },
+    {
+      "path": "/cdn/themes/12003d03dded63cb7c8f6ee013b2ea78ee898876d357ab8073962ce052189bbe/pack_dao_q_feature_crest.zip",
+      "body": 286320
+    },
+    {
+      "path": "/cdn/themes/2e7a011b8c631fe59d9f742fb68ee400816460f3da826a29584b8028cb0bcc3f/pack_dao_q_city_exploration.zip",
+      "body": 2596495
+    },
+    {
+      "path": "/cdn/themes/9fb0f4a373873ffab9955392e8abbb927bee62ebcea49f4f311052790d4908ce/pack_dao_q_feature_monsters.zip",
+      "body": 2404781
+    }
+  ],
+  "reload": [
+    {
+      "path": "/full/",
+      "body": 6395
+    },
+    {
+      "path": "/full/TemplateData/style.css",
+      "body": 1666
+    },
+    {
+      "path": "/full/Build/webgl.loader.js",
+      "body": 27909
+    },
+    {
+      "path": "/full/Build/webgl.framework.js.br",
+      "body": 70478
+    },
+    {
+      "path": "/full/TemplateData/favicon.ico",
+      "body": 2305
+    },
+    {
+      "path": "/full/Build/webgl.wasm.br",
+      "body": 6202356
+    },
+    {
+      "path": "/full/StreamingAssets/cdn_manifest.json",
+      "body": 1699
+    }
+  ]
+}

@@ -1,0 +1,320 @@
+{
+  "response_count": 78,
+  "body_bytes": 4138080,
+  "limit_bytes": 4194304,
+  "headroom_bytes": 56224,
+  "responses": [
+    {
+      "path": "/",
+      "body": 1781
+    },
+    {
+      "path": "/Build/Town.loader.js",
+      "body": 27908
+    },
+    {
+      "path": "/town.js",
+      "body": 968
+    },
+    {
+      "path": "/town.woff",
+      "body": 79428
+    },
+    {
+      "path": "/cities.js",
+      "body": 5781
+    },
+    {
+      "path": "/online.js",
+      "body": 3688
+    },
+    {
+      "path": "/view.js",
+      "body": 15541
+    },
+    {
+      "path": "/town.json",
+      "body": 5351
+    },
+    {
+      "path": "/town/1189.webp",
+      "body": 10544
+    },
+    {
+      "path": "/town/1445.webp",
+      "body": 10148
+    },
+    {
+      "path": "/town/5021.webp",
+      "body": 1886
+    },
+    {
+      "path": "/town/5034.webp",
+      "body": 4354
+    },
+    {
+      "path": "/town/17021.webp",
+      "body": 1058
+    },
+    {
+      "path": "/town/19032.webp",
+      "body": 1514
+    },
+    {
+      "path": "/town/home.webp",
+      "body": 243472
+    },
+    {
+      "path": "/town/btn_ad.webp",
+      "body": 3234
+    },
+    {
+      "path": "/town/btn_coop.webp",
+      "body": 3554
+    },
+    {
+      "path": "/town/btn_clarity.webp",
+      "body": 1796
+    },
+    {
+      "path": "/town/btn_cup.webp",
+      "body": 3594
+    },
+    {
+      "path": "/town/btn_login.webp",
+      "body": 3488
+    },
+    {
+      "path": "/town/btn_mute.webp",
+      "body": 1694
+    },
+    {
+      "path": "/town/btn_offline.webp",
+      "body": 3396
+    },
+    {
+      "path": "/town/btn_quick.webp",
+      "body": 3238
+    },
+    {
+      "path": "/town/btn_pass.webp",
+      "body": 3544
+    },
+    {
+      "path": "/town/btn_season.webp",
+      "body": 3296
+    },
+    {
+      "path": "/town/btn_shop.webp",
+      "body": 3768
+    },
+    {
+      "path": "/town/btn_switch_hero.webp",
+      "body": 2198
+    },
+    {
+      "path": "/town/btn_switch_skin.webp",
+      "body": 1934
+    },
+    {
+      "path": "/town/btn_workshop.webp",
+      "body": 3592
+    },
+    {
+      "path": "/town/modal.webp",
+      "body": 98162
+    },
+    {
+      "path": "/town/btn_cancel.webp",
+      "body": 4626
+    },
+    {
+      "path": "/town/btn_close_x.webp",
+      "body": 4138
+    },
+    {
+      "path": "/town/btn_confirm.webp",
+      "body": 4534
+    },
+    {
+      "path": "/town/btn_kick_bubble.webp",
+      "body": 4402
+    },
+    {
+      "path": "/town/btn_place_bubble.webp",
+      "body": 10704
+    },
+    {
+      "path": "/town/btn_back.webp",
+      "body": 4128
+    },
+    {
+      "path": "/town/btn_use_needle.webp",
+      "body": 4822
+    },
+    {
+      "path": "/town/btn_push_box.webp",
+      "body": 4204
+    },
+    {
+      "path": "/town/callout_banner.webp",
+      "body": 9188
+    },
+    {
+      "path": "/town/top_bar.webp",
+      "body": 20626
+    },
+    {
+      "path": "/town/guan-yu.webp",
+      "body": 10944
+    },
+    {
+      "path": "/town/dpad_compass.webp",
+      "body": 19204
+    },
+    {
+      "path": "/town/guan-yun.webp",
+      "body": 3548
+    },
+    {
+      "path": "/town/guan-yus.webp",
+      "body": 3642
+    },
+    {
+      "path": "/town/guan-yuw.webp",
+      "body": 3422
+    },
+    {
+      "path": "/town/guan-yue.webp",
+      "body": 3500
+    },
+    {
+      "path": "/town/lin-chongn.webp",
+      "body": 3216
+    },
+    {
+      "path": "/town/lin-chong.webp",
+      "body": 10998
+    },
+    {
+      "path": "/town/lin-chongs.webp",
+      "body": 3604
+    },
+    {
+      "path": "/town/lin-chonge.webp",
+      "body": 3222
+    },
+    {
+      "path": "/town/lin-chongw.webp",
+      "body": 3448
+    },
+    {
+      "path": "/town/sun-wukong.webp",
+      "body": 11228
+    },
+    {
+      "path": "/town/sun-wukongn.webp",
+      "body": 3476
+    },
+    {
+      "path": "/town/sun-wukongs.webp",
+      "body": 3836
+    },
+    {
+      "path": "/town/sun-wukonge.webp",
+      "body": 3456
+    },
+    {
+      "path": "/town/zhao-yun.webp",
+      "body": 10576
+    },
+    {
+      "path": "/town/sun-wukongw.webp",
+      "body": 3434
+    },
+    {
+      "path": "/town/zhao-yunn.webp",
+      "body": 3136
+    },
+    {
+      "path": "/town/zhao-yuns.webp",
+      "body": 3412
+    },
+    {
+      "path": "/town/zhao-yunw.webp",
+      "body": 3252
+    },
+    {
+      "path": "/town/arena.webp",
+      "body": 108210
+    },
+    {
+      "path": "/town/zhao-yune.webp",
+      "body": 3228
+    },
+    {
+      "path": "/town/court.webp",
+      "body": 63684
+    },
+    {
+      "path": "/town/wall.webp",
+      "body": 3012
+    },
+    {
+      "path": "/town/bubble.webp",
+      "body": 5852
+    },
+    {
+      "path": "/town/crate.webp",
+      "body": 2882
+    },
+    {
+      "path": "/town/burst.webp",
+      "body": 6818
+    },
+    {
+      "path": "/town/capacity.webp",
+      "body": 4078
+    },
+    {
+      "path": "/town/power.webp",
+      "body": 6386
+    },
+    {
+      "path": "/town/speed.webp",
+      "body": 3734
+    },
+    {
+      "path": "/town/trapped.webp",
+      "body": 3234
+    },
+    {
+      "path": "/town/needle.webp",
+      "body": 1774
+    },
+    {
+      "path": "/Build/Town.framework.js.br",
+      "body": 56965
+    },
+    {
+      "path": "/town/bubble-place.wav",
+      "body": 22094
+    },
+    {
+      "path": "/town/bubble-burst.wav",
+      "body": 44144
+    },
+    {
+      "path": "/town/ui-click.wav",
+      "body": 10628
+    },
+    {
+      "path": "/Build/Town.wasm.br",
+      "body": 2191647
+    },
+    {
+      "path": "/Build/Town.data.br",
+      "body": 859874
+    }
+  ]
+}

@@ -8,9 +8,9 @@
 |---|---|---|
 | `/` | `client/Builds/WebGL/` | 主城和可玩对战。仅此目录计入首包 |
 | `/full/` | `client/Builds/WebGLFull/` | 确认进入完整大厅后单独拉取 |
-| `/cdn/themes/` | `cdn-dist/themes/` 的版本目录与清单 | 确认进城后按摘要请求单个 ZIP |
+| `/cdn/themes/` | `cdn-dist/themes/` 的版本目录与清单 | 按选用的城市和功能请求相应 ZIP |
 
-在服务器分别挂载三处，构建输出保持分离。先发布版本化城市包，保留旧版摘要目录，再更新两个页面。默认从站点根路径访问，子路径部署需要相应路由。独立 CDN 按 `-CityCdnBase` 指定 HTTPS 根目录，开放目标站点 GET 和预检，禁止重定向。静态服务器需保留 `.br` 的 `Content-Encoding: br` 及 WASM 的 `application/wasm`。
+在服务器分别挂载三处，构建输出保持分离。在 `-Target WebGL` 或 `-Target WebGLFull` 构建后运行 `python tools/verify_full.py`。先发布城市以及 `web_features.json` 指向的七个功能 ZIP（摘要目录下的 `pack_dao_q_feature_*.zip`）。客户端内置功能清单，无需公开构建用的 `web_features.json`。保留旧版摘要目录，再更新两个页面。默认从站点根路径访问，子路径部署需要相应路由。独立 CDN 按 `-CityCdnBase` 指定 HTTPS 根目录，开放目标站点 GET 和预检，禁止重定向。静态服务器需保留 `.br` 的 `Content-Encoding: br` 及 WASM 的 `application/wasm`。
 
 除回环调试外使用 HTTPS。轻量版需 Web Crypto、WebP 和 `DecompressionStream("deflate-raw")`。同源两版通过 CacheStorage 复用城市包，禁用存储或清除站点数据会影响复用。沙箱联机只在回环开启。完整 Unity 大厅保留登录桥，微信和抖音另有原生小游戏工程。真实渠道需单独验收。
 
