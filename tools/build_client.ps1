@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("Windows64", "WebGL", "VerifyOnly")]
+    [ValidateSet("Windows64", "WebGL", "VerifyOnly", "CaptureUI")]
     [string]$Target = "Windows64",
     [string]$UnityPath = "",
     [ValidateSet("dao_q", "coc_cartoon", "native")]
@@ -67,18 +67,36 @@ $method = switch ($Target) {
     "Windows64"  { "Linghu.Editor.LinghuSceneAndVerifyBuilder.BuildWindows64" }
     "WebGL"      { "Linghu.Editor.LinghuSceneAndVerifyBuilder.BuildWebGL" }
     "VerifyOnly" { "Linghu.Editor.LinghuSceneAndVerifyBuilder.BuildAndVerifyBatch" }
+    "CaptureUI"  { "Linghu.Editor.LinghuUi1to1FidelityCapture.CaptureAllBatch" }
 }
 $logFile = Join-Path $logDir "unity_build_$Target.log"
 Write-Output "[2/3] Running Unity ($UnityPath) -> $method ..."
+if ($Target -eq "CaptureUI") {
+    # The capture method writes to a sibling art directory. Keep the source
+    # art repository immutable, and never mix old screenshots into a new run.
+    $reviewDir = Join-Path $root (".local/visual/" + [Guid]::NewGuid().ToString("N"))
+    $projectCopy = Join-Path $reviewDir "client"
+    New-Item -ItemType Directory -Path $projectCopy -Force | Out-Null
+    foreach ($part in @("Assets", "Packages", "ProjectSettings", "global.json", "NuGet.Config")) {
+        $source = Join-Path $clientDir $part
+        if (Test-Path -LiteralPath $source) {
+            Copy-Item -LiteralPath $source -Destination $projectCopy -Recurse -Force
+        }
+    }
+    $clientDir = $projectCopy
+    $logFile = Join-Path $reviewDir "capture.log"
+}
 $editorArgs = @(
-    "-batchmode", "-nographics", "-quit",
+    "-batchmode", "-quit",
     "-projectPath", ("`"" + $clientDir + "`""),
     "-executeMethod", $method,
     "-logFile", ("`"" + $logFile + "`"")
 )
-if ($Target -eq "WebGL") { $editorArgs += @("-buildTarget", "WebGL") }
+if ($Target -ne "CaptureUI") { $editorArgs += "-nographics" }
+if ($Target -in @("WebGL", "CaptureUI")) { $editorArgs += @("-buildTarget", "WebGL") }
 if ($Target -eq "Windows64") { $editorArgs += @("-buildTarget", "Win64") }
-$proc = Start-Process -FilePath $UnityPath -WindowStyle Hidden -ArgumentList $editorArgs -Wait -PassThru
+$proc = Start-Process -FilePath $UnityPath -WindowStyle Hidden -ArgumentList $editorArgs -PassThru
+$proc.WaitForExit()
 
 Write-Output "[3/3] Unity exited with code $($proc.ExitCode). Log: $logFile"
 $reportPath = Join-Path $clientDir "IntegrationReports\unity_batch_verification.json"
@@ -89,6 +107,11 @@ if ($proc.ExitCode -ne 0) {
     Write-Output "--- Last 60 log lines ---"
     Get-Content $logFile -Tail 60
     exit $proc.ExitCode
+}
+if ($Target -eq "CaptureUI") {
+    python (Join-Path $root "tools/visual_scorecard.py") --base $reviewDir --out $reviewDir --strict
+    if ($LASTEXITCODE -ne 0) { throw "Visual check failed. Review $reviewDir" }
+    Write-Output "CAPTURE_UI_OK $reviewDir/compare.html"
 }
 if ($Target -eq "WebGL") {
     $webDir = Join-Path $root ".local/build/webgl"
