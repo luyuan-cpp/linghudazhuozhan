@@ -1,6 +1,6 @@
 # 《灵葫大作战》全栈交付与换电脑无缝接续清单 (`HANDOFF_PROGRESS.md`)
 
-> 先看 [本轮实测与未通过项](docs/DELIVERY_STATUS.md) 和 [四屏像素评分卡](docs/VISUAL_SCORECARD.md)。下表为 2026-12-31 核验版本。第 2 节是 2026-12-10 的历史记录，旧结论不用于本轮签收。
+> 先看 [本轮实测与未通过项](docs/DELIVERY_STATUS.md) 和 [七个状态的像素评分卡](docs/VISUAL_SCORECARD.md)。下表为 2026-12-31 核验版本。第 2 节是 2026-12-10 的历史记录，旧结论不用于本轮签收。
 
 > 现有四张横屏稿，竖屏与另外两套主题尚未定稿。素材 ZIP 尺寸不能证明 WebGL 整包达标。平台服基于上游快照独立建仓，按基线差异选取修复，不直接合并无共同祖先的分支。
 
@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | 主控仓 | `https://github.com/luyuan-cpp/linghudazhuozhan` | Public | `main` | 随本次主控仓提交更新 |
 | 美术子模块 (`art/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-art` | **Private (LFS)** | `main` | `e115459ce6060928ff21856f594eabe3ab1e3454` |
-| Unity 客户端 (`client/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-client` | Public | `main` | `924a14d0c0a3bbbe85a5877e9b4bc8575ecda048` |
+| Unity 客户端 (`client/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-client` | Public | `main` | `84ecf31bba00e1468599ec02511c2511461a37fa` |
 | 平台服 (`server-platform/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-platform` | Public | `main` | `4bd154e05850c0d40f4bf48d5d8168e54ace5e35` |
 | 独立战斗服 (`server-battle/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-battle` | Public | `main` | `10f414be0e58b14b73d73f3d64bc4ec780bb2370` |
 

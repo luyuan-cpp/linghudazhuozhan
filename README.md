@@ -42,9 +42,11 @@ python ./tools/e2e_fullstack_test.py
 
 已构建本地网页包时，使用 `pwsh -NoProfile -File tools/dev_stack.ps1 -WebPort 28749` 一次启动两服与网页。此命令代替单独运行 dev_stack，需先释放同一组端口。打开 [本机预览](http://127.0.0.1:28749/)。先点「登录灵葫堂」，看到已登录后再进竞技。直接点「离线演武」可本地体验。
 
+「合作探险」首次进入会显示探险秘境资源包大小。已有网页包但缺少本地分包时，先执行 `python tools/build_theme_packs.py`，保证美术提交与客户端构建时一致。确认后从同源 `/cdn/themes/` 下载，失败可重试，校验通过后进入离线探险或联机建房。Editor 和桌面默认连接本机 28749 端口。发布到独立资源域时，构建参数 `-CityCdnBase` 指向启用 HTTPS 且允许对应来源的分包目录。切换清单版本须重建客户端。
+
 `pwsh -NoProfile -File tools/build_client.ps1 -Target CaptureUI` 可生成独立副本及对照页面。需要 Python 3.11+、Pillow、NumPy 和 Unity WebGL 模块。`-Target WebGL` 会在发布本地测试副本后单独检查实际体积，超限会返回失败。
 
-1. 使用 **Unity 7000.0.0b2** 打开 `client/`。
+1. 在主仓运行 `python tools/build_theme_packs.py`，再用 **Unity 7000.0.0b2** 打开 `client/`。构建脚本自动生成清单。
 2. `Assets/Editor/LinghuArtAssetPostprocessor.cs` 自动读取 `Assets/Art/ui/controls/nine_slice_borders.json` 为全部 17 项春节 UI 控件写入精确九宫格边距，并应用 Android/iOS ASTC 6x6 与 WebGL 贴图压缩策略。
 3. 点击菜单 **`灵葫大作战 / 1. 扫描 Assets/Art 并生成联机主场景与自检`**（或执行 `-batchmode -executeMethod Linghu.Editor.LinghuSceneAndVerifyBuilder.BuildAndVerifyBatch`），自动生成 `Assets/Resources/LinghuArtRegistry.asset`、`Assets/Scenes/LinghuMain.unity` 与校验回执 `client/IntegrationReports/unity_batch_verification.json`。
 
