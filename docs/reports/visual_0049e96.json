@@ -1,0 +1,201 @@
+{
+  "captured_utc": "2026-12-31T11:33:37.7565039Z",
+  "unity": {
+    "ok": true,
+    "urp_pipeline_assigned": true,
+    "sprite_packer_v2_enabled": true,
+    "sprite_atlases_verified": 2,
+    "web_release_settings_verified": true,
+    "touch_controls_wired": true,
+    "clarity_and_hud_badges_wired": true,
+    "community_controls_wired": true,
+    "total_sprites_bound": 713,
+    "total_audio_bound": 21,
+    "nine_slice_expected": 17,
+    "nine_slice_verified": 17,
+    "d48dead2_frames_verified": 49,
+    "arena_core_sprites_verified": 8,
+    "shop_asset_keys_expected": 22,
+    "shop_asset_keys_verified": 22,
+    "classic_heroes_verified": 4,
+    "bubble_skins_verified": 2,
+    "platform_adapters_verified": 4,
+    "fairplay_p2w_guard_blocked": true,
+    "fairplay_gacha_guard_blocked": true,
+    "fairplay_interstitial_blocked": true,
+    "fairplay_cup_gambling_blocked": true,
+    "fairplay_season_cycle_verified": true,
+    "json_roundtrip_ok": true,
+    "event_system_present": true,
+    "cdn_boot_bytes": 2851080,
+    "cdn_boot_under_4mib": true,
+    "commercial_1to1_layouts_verified": 4,
+    "commercial_1to1_static_diff_zero": true,
+    "commercial_1to1_scale_exact": true,
+    "wenkai_font_verified": true,
+    "wenkai_sdf_text_count": 35,
+    "legacy_ui_text_count": 0,
+    "legacy_runtime_font_count": 0,
+    "crisp_2d_shader_verified": true,
+    "error": ""
+  },
+  "checks": [
+    "TMP WenKai SDF audit: wenkai_sdf=35, legacy_ui_text=0, non_wenkai=0, crisp_shader=True",
+    "CanvasScaler gate PASS: 1920x1080 height-locked (scale=1.000)",
+    "PASS: runtime lobby hint fits status slot",
+    "PASS: 01_lobby_1920x1080.png",
+    "PASS: 02_battle_arena_hud_1920x1080.png",
+    "PASS: 03_settlement_modal_1920x1080.png",
+    "PASS: 04_feature_modal_1920x1080.png"
+  ],
+  "screens": {
+    "lobby": {
+      "master_size": [
+        1920,
+        1080
+      ],
+      "master_sha256": "13f820e141fa7da785cad4906335095cb88bcea6aaf111be828ac3763f974ce8",
+      "capture_sha256": "fe9d60f50235aab08b2ec943c72c78dca0b3e159c2eea10a751d59edb2b9c1c0",
+      "samples": [
+        {
+          "region": "620,0",
+          "pixels": 125120,
+          "raw_rgba_max": 0,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 125120,
+          "mean_abs_rgb": 0.0
+        },
+        {
+          "region": "0,0",
+          "pixels": 114080,
+          "raw_rgba_max": 0,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 114080,
+          "mean_abs_rgb": 0.0
+        },
+        {
+          "region": "0,1026",
+          "pixels": 103680,
+          "raw_rgba_max": 0,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 103680,
+          "mean_abs_rgb": 0.0
+        }
+      ]
+    },
+    "battle_hud": {
+      "master_size": [
+        1717,
+        916
+      ],
+      "master_sha256": "eb4dc5d3a7bd383b5c085f86ec7465c49090fad4918ee38385c3c49e421ca22d",
+      "capture_sha256": "6f21f16a66026f61c79e401b15a9daf2bb9b3ac3c146bd10672087a088114421",
+      "samples": [
+        {
+          "region": "topBar",
+          "pixels": 4031,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 77,
+          "exact": 48,
+          "mean_abs_rgb": 9.021
+        },
+        {
+          "region": "calloutBanner",
+          "pixels": 4910,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 232,
+          "exact": 3,
+          "mean_abs_rgb": 40.778
+        },
+        {
+          "region": "dpad",
+          "pixels": 64323,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 64323,
+          "mean_abs_rgb": 0.0
+        }
+      ]
+    },
+    "settlement": {
+      "master_size": [
+        1672,
+        941
+      ],
+      "master_sha256": "fcd94b6f96dd98f5fbab0848714b6a0e4682a8b040d198fb0e1e7a9bd824a227",
+      "capture_sha256": "29a5f4dce57565ba80689499c065b1d8e0786de79c9b71735eb973186ccdf91b",
+      "samples": [
+        {
+          "region": "480,0",
+          "pixels": 77469,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 106,
+          "exact": 2471,
+          "mean_abs_rgb": 8.991
+        },
+        {
+          "region": "0,0",
+          "pixels": 102790,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 93,
+          "exact": 11792,
+          "mean_abs_rgb": 3.831
+        },
+        {
+          "region": "1457,0",
+          "pixels": 101747,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 94,
+          "exact": 12862,
+          "mean_abs_rgb": 3.501
+        }
+      ]
+    },
+    "feature_modal": {
+      "master_size": [
+        1680,
+        944
+      ],
+      "master_sha256": "86c2812c433cd2216242582f52f099924a7efb50fc17f9404e0b34d3129374f3",
+      "capture_sha256": "00ec3e122eea35c65c3ae192ec033ad54e1f71de4ded921188defcd099f5e040",
+      "samples": [
+        {
+          "region": "780,0",
+          "pixels": 5403,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 5403,
+          "mean_abs_rgb": 0.0
+        },
+        {
+          "region": "0,0",
+          "pixels": 56534,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 56534,
+          "mean_abs_rgb": 0.0
+        },
+        {
+          "region": "1525,198",
+          "pixels": 27544,
+          "raw_rgba_max": 255,
+          "shell_max": 0,
+          "unity_max": 0,
+          "exact": 27544,
+          "mean_abs_rgb": 0.0
+        }
+      ]
+    }
+  }
+}
