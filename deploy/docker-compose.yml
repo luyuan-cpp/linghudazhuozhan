@@ -5,6 +5,7 @@ services:
       dockerfile: deploy/Dockerfile.battle
     environment:
       LH_ENV: production
+      LH_TRUSTED_PROXY_IP: "${LH_TRUSTED_PROXY_IP:-}"
       LH_BATTLE_ADDR: ":19500"
       LH_SHARED_SECRET: "${LH_SHARED_SECRET:?set >=24-char secret}"
       # Optional free-LLM slow-brain director (leave empty for pure local 20Hz fast-brain):
@@ -14,7 +15,7 @@ services:
       LH_AI_LLM_INTERVAL_SEC: "${LH_AI_LLM_INTERVAL_SEC:-8}"
       LH_AI_LLM_TIMEOUT_MS: "${LH_AI_LLM_TIMEOUT_MS:-2500}"
     ports:
-      - "19500:19500"
+      - "127.0.0.1:19500:19500"
     restart: unless-stopped
 
   lh-lobby:
@@ -25,6 +26,7 @@ services:
       - lh-battle
     environment:
       LH_ENV: production
+      LH_TRUSTED_PROXY_IP: "${LH_TRUSTED_PROXY_IP:-}"
       LH_LOBBY_ADDR: ":19480"
       LH_SHARED_SECRET: "${LH_SHARED_SECRET:?set >=24-char secret}"
       LH_BATTLE_INTERNAL_URL: "http://lh-battle:19500"
@@ -34,7 +36,20 @@ services:
     volumes:
       - lh_lobby_data:/data
     ports:
-      - "19480:19480"
+      - "127.0.0.1:19480:19480"
+    restart: unless-stopped
+
+  lh-backup:
+    image: python:3.13-alpine
+    depends_on:
+      - lh-lobby
+    network_mode: none
+    read_only: true
+    volumes:
+      - lh_lobby_data:/data:ro
+      - ./state_backup.py:/state_backup.py:ro
+      - ../.local/backups:/backups
+    command: ["python", "-B", "/state_backup.py", "/data/lh_lobby_state.json", "/backups", "--interval", "21600"]
     restart: unless-stopped
 
 volumes:
