@@ -315,6 +315,11 @@ def main() -> None:
         assert code == 200
         start_coop = json.loads(raw)
         tickets = {t["user_id"]: t["ticket"] for t in start_coop["member_tickets"]}
+        assert tickets == {"p_steam": start_coop["ticket"]}, "host must not receive other members' tickets"
+        code, _, raw = http_req(lobby_url + "/api/v1/rooms/reconnect", "POST", {"room_id": coop_room}, auth_b)
+        assert code == 200
+        tickets["p_wx"] = json.loads(raw)["ticket"]
+        assert tickets["p_wx"] != tickets["p_steam"]
 
         ws_a = MiniWSClient("127.0.0.1", battle_port, "/ws?" + urllib.parse.urlencode({"room_id": coop_room, "ticket": tickets["p_steam"]}))
         ws_b = MiniWSClient("127.0.0.1", battle_port, "/ws?" + urllib.parse.urlencode({"room_id": coop_room, "ticket": tickets["p_wx"]}))
