@@ -12,6 +12,8 @@ async function until(check,label) {
 async function auth(platform) {
   const cfg={platform,origin:'https://unit.example.invalid',appid:'unit'};
   let logins=0,requests=0;
+  const verified={ok:true,token:'test-session',verified_channel:true,
+    expires_at:Math.floor(Date.now()/1000)+300,profile:{platform,user_id:'ch_unit'}};
   const sdk={login(args) {
     logins++;
     if(platform==='minigame_douyin') assert.equal(args.force, true);
@@ -20,8 +22,7 @@ async function auth(platform) {
     requests++;
     assert.deepEqual(args.data,{platform,channel_app_id:cfg.appid,nickname:'灵葫道友',channel_ticket:'one-time'});
     assert.equal(args.url,cfg.origin+'/api/v1/auth/login');
-    args.success({statusCode:200,data:{ok:true,token:'test-session',verified_channel:true,
-      expires_at:Math.floor(Date.now()/1000)+300,profile:{platform,user_id:'ch_unit'}}});
+    args.success({statusCode:200,data:verified});
   }};
   const service=channel(sdk,cfg);
   await Promise.all([service.login(),service.login()]);
@@ -30,11 +31,38 @@ async function auth(platform) {
     {getAccountInfoSync:()=>({miniProgram:{appId:'wrong'}})},
     {login:p=>p.success({anonymousCode:'anonymous',isLogin:false})},
     {login:p=>p.fail({})},
-    {request:p=>p.success({statusCode:200,data:{ok:true,token:'guest',verified_channel:false}})},
+    ...[{verified_channel:false},{token:''},{expires_at:1},
+      {profile:{platform,user_id:'dev_local'}},{profile:{platform:'other',user_id:'ch_unit'}}]
+      .map(change=>({request:p=>p.success({statusCode:200,data:{...verified,...change}})})),
     {request:p=>p.success({statusCode:401,data:{ok:false}})}
   ]) {
     const other=channel({...sdk,...override},cfg);
     await assert.rejects(()=>other.login());assert(!other.loggedIn);
+  }
+  let calls=0;
+  const again=channel({...sdk,request:p=>++calls===1?p.fail({}):sdk.request(p)},cfg);
+  await assert.rejects(()=>again.login());
+  await again.login();
+  assert(again.loggedIn);
+  for(const candidate of ['ws://unit.example.invalid/ws','wss://unit.example.invalid.other/ws',
+      'wss://unit.example.invalid/ws?x=1','wss://unit.example.invalid/ws']) {
+    let connected=false;
+    const authAndPlay=channel({...sdk,request(p) {
+      if(p.url.endsWith('/login')) return sdk.request(p);
+      assert.equal(p.header.Authorization,'Bearer test-session');
+      const data={profile:{},room:{room_id:'unit'},battle_ws_url:candidate,ticket:'ticket'};
+      p.success({statusCode:200,data:{ok:true,...data}});
+    },connectSocket({url}) {
+      connected=true;
+      assert.equal(url,'wss://unit.example.invalid/ws?room_id=unit&ticket=ticket');
+      return {onOpen(){},onMessage(){},onError(){},onClose(){},close(){}};
+    }},cfg);
+    if(candidate==='wss://unit.example.invalid/ws') {
+      await authAndPlay.play('classic_pvp','main');assert(connected);authAndPlay.stop();
+    } else {
+      await assert.rejects(()=>authAndPlay.play('classic_pvp','main'),/unexpected battle service/);
+      assert(!connected);
+    }
   }
   console.log('MOCK_CHANNEL_OK',platform);
 }
@@ -97,6 +125,14 @@ async function play(label, name, id) {
   assert.equal(latest.map_id,id);
   tap(1755,855);
   await until(()=>commands.includes('place_bubble'),'place bubble');
+  const first=socket,room=latest.room_id;
+  first.close();
+  await until(()=>socket!==first && socket.readyState===1,'reconnect websocket '+id);
+  const before=frames;
+  await until(()=>frames>before,'reconnect snapshots '+id);
+  assert.equal(latest.room_id,room);
+  assert.equal(calls.filter(c=>c==='reconnect').length,1);
+  assert.deepEqual(packages,['battle',id]);
   hidden();tap(1614,65);
   await until(()=>socket.readyState===3,'leave');
   console.log('MINI_SANDBOX_OK',label,packages,frames,calls,commands);
