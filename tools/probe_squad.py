@@ -1,0 +1,165 @@
+"""Drive four isolated WebGL sessions against the real loopback services. No state injection."""
+import json
+import os
+from pathlib import Path
+import sys
+import time
+
+from playwright.sync_api import sync_playwright
+
+OUT = Path(".local/squad")
+CONFIRM = (1390, 855)
+EXTRA = (545, 749)
+
+
+class Peer:
+    def __init__(self, browser):
+        self.page = browser.new_page(viewport={"width": 1920, "height": 1080})
+        self.page.set_default_timeout(20000)
+        self.latest, self.frames, self.errors, self.actions = {}, 0, [], []
+        self.page.on("pageerror", lambda exc: self.errors.append(str(exc)[:140]))
+        self.page.on("websocket", self.on_socket)
+
+    def on_socket(self, socket):
+        def read(payload):
+            frame = json.loads(payload)
+            if frame.get("players"):
+                self.latest = frame
+                self.frames += 1
+        socket.on("framereceived", read)
+        socket.on("framesent", lambda raw: self.actions.append(json.loads(raw).get("cmd")))
+
+    def load(self, url):
+        self.page.goto(url, wait_until="networkidle", timeout=60000)
+        self.page.locator("#status").wait_for(state="detached", timeout=60000)
+        self.page.locator("#game").wait_for(state="visible")
+
+    def tap(self, point):
+        self.page.mouse.click(*point)
+
+    def shot(self, name):
+        self.page.screenshot(path=OUT / (name + ".png"), timeout=15000)
+
+    def room(self, route, point=None):
+        with self.page.expect_response(lambda r: r.url.endswith("/rooms/" + route)
+                                       and r.request.method == "POST") as seen:
+            if point:
+                self.tap(point)
+        response = seen.value
+        assert response.status == 200, (route, response.status)
+        result = response.json()["room"]
+        self.page.wait_for_timeout(80)
+        return result
+
+    def wait_room(self, check):
+        for _ in range(14):
+            if check(self.room("status")):
+                return
+        raise AssertionError("room never reached expected status")
+
+    def player(self, user):
+        return next((p for p in self.latest.get("players", []) if p["user_id"] == user), {})
+
+
+def play(peers, url):
+    host = peers[0]
+    host.load(url)
+    host.tap((1650, 650))
+    host.tap(EXTRA)
+    initial = host.room("create", CONFIRM)
+    assert initial["two_vs_two"] and len(initial["room_code"]) == 6
+    host.uid = initial["host_user_id"]
+    for i, guest in enumerate(peers[1:], 1):
+        if i == 3:
+            guest.load(url)
+            guest.tap((1650, 650))
+            guest.tap((1050, 855))
+            guest.page.keyboard.type(initial["room_code"])
+        else:
+            guest.load(url + "?room=" + initial["room_code"])
+        room = guest.room("join", CONFIRM)
+        assert room["two_vs_two"] and len(room["members"]) == i+1
+        guest.uid = room["members"][-1]["user_id"]
+    assert len({p.uid for p in peers}) == 4
+    print("WEBGL_FOUR_JOINED invitations=2 manual=1", flush=True)
+    host.wait_room(lambda r: len(r["members"]) == 4)
+    peers[1].wait_room(lambda r: len(r["members"]) == 4)
+    peers[1].room("ready", CONFIRM)
+    room = host.room("partner", EXTRA)
+    assert [m["ready"] for m in room["members"]] == [True, False, False, False]
+    assert [m["team_id"] for m in room["members"]] == [1, 2, 2, 1]
+    for guest in peers[1:]:
+        guest.wait_room(lambda r: r["team_revision"] == room["team_revision"])
+        guest.room("ready", CONFIRM)
+    host.wait_room(lambda r: all(m["ready"] for m in r["members"]))
+    host.shot("01-teams")
+    host.tap(CONFIRM)
+    def wait_for(label, check, timeout=16):
+        end = time.monotonic()+timeout
+        while time.monotonic()<end:
+            if all(check(p) for p in peers):
+                print(label, [p.latest.get("tick") for p in peers], flush=True)
+                return
+            host.page.wait_for_timeout(35)
+        raise AssertionError((label, [p.frames for p in peers], [p.actions[-5:] for p in peers]))
+    wait_for("FOUR_CONNECTED", lambda p: len(p.latest.get("players", [])) == 4 and
+             all(m["connected"] and not m["is_bot"] for m in p.latest["players"]))
+    for p in peers:
+        assert p.latest["room_id"] == room["room_id"]
+        assert [p.player(m["user_id"])["team_id"] for m in room["members"]] == [1, 2, 2, 1]
+    ally = peers[3]
+    host.tap((1755, 855))
+    wait_for("TRAPPED", lambda p: p.player(host.uid)["state"] == "trapped")
+    ally.shot("02-rescue")
+    ally.tap((1635, 303))
+    wait_for("RESCUED", lambda p: p.player(host.uid)["state"] == "alive" and
+             p.player(ally.uid)["rescues"] == 1 and p.player(ally.uid)["needles"] == 0 and
+             p.player(host.uid)["needles"] == 1)
+    host.page.keyboard.press("t")
+    wait_for("CALL", lambda p: p.player(host.uid).get("combo_ticks", 0) > 0)
+    ally.tap((1635, 303))
+    wait_for("CAST", lambda p: all(p.player(m.uid).get("shield_ticks", 0) > 0 for m in (host, ally)))
+    host.shot("03-combo")
+    for enemy in peers[1:3]:
+        enemy.page.keyboard.press("Space")
+    wait_for("BOTH_TRAPPED", lambda p: all(p.player(m.uid)["state"] == "trapped" for m in peers[1:3]))
+    wait_for("FINISHED", lambda p: p.latest.get("phase") == "finished")
+    assert len({p.latest["tick"] for p in peers}) == 1
+    for i, peer in enumerate(peers):
+        assert peer.latest["winner_team"] == 1 and peer.player(ally.uid)["rescues"] == 1
+        assert all(peer.player(m.uid)["state"] == "dead" for m in peers[1:3])
+        assert peer.player(host.uid)["combo_used"] and peer.player(ally.uid)["combo_used"]
+        assert not peer.errors and "resign" not in peer.actions
+        peer.shot(f"04-result-{i+1}")
+    # Poll through authenticated browser traffic recorded on the host, without saving a ticket.
+    result = host.page.request.post("http://127.0.0.1:19480/api/v1/rooms/status",
+        headers={"Authorization":host.auth}, data={"room_id":room["room_id"]})
+    assert result.ok and result.json()["room"]["status"] == "finished", "missing settlement callback"
+    data = dict(tick=host.latest["tick"], winner=1, teams=[1,2,2,1], settled=True, rescues=1,
+                frames=[p.frames for p in peers], actions=[p.actions for p in peers])
+    (OUT / "match.json").write_text(json.dumps(data, indent=2), encoding="utf8")
+    print("FOUR_WEBGL_OK", data, flush=True)
+
+
+def main(port):
+    OUT.mkdir(exist_ok=True, parents=True)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel=os.getenv("LH_BROWSER", "chrome"), headless=True)
+        peers = [Peer(browser) for _ in range(4)]
+        def remember(request):
+            if request.url.endswith("/rooms/start") and request.method == "POST":
+                peers[0].auth = request.headers["authorization"]
+        peers[0].page.on("request", remember)
+        try:
+            play(peers, f"http://127.0.0.1:{port}/")
+        except Exception:
+            for i,p in enumerate(peers):
+                print("peer",i+1,p.frames,p.errors[:2],p.actions[-5:])
+                p.shot(f"debug-{i+1}")
+            raise
+        finally:
+            browser.close()
+
+
+if __name__ == "__main__":
+    main(int(sys.argv[1]))

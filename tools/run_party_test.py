@@ -7,6 +7,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from urllib.request import urlopen
 
@@ -16,7 +17,7 @@ from verify_webgl import ROOT, server
 SERVICES = (("server-battle", "server", 19500), ("server-platform/go/lh_lobby", "lobby", 19480))
 
 
-def run(mini, web_port, minutes):
+def run(mini, web_port, minutes, four=False):
     for _, _, port in SERVICES:
         with socket.socket() as check:
             check.bind(("127.0.0.1", port))
@@ -44,7 +45,18 @@ def run(mini, web_port, minutes):
                         time.sleep(.25)
                 else:
                     raise TimeoutError(f"Loopback service {port} not ready")
-            subprocess.run([sys.executable, "tools/probe_minigame_party.py"], cwd=ROOT, check=True, timeout=90)
+            if four:
+                with server(ROOT / "client/Builds/WebGL") as httpd:
+                    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+                    thread.start()
+                    try:
+                        subprocess.run([sys.executable, "tools/probe_squad.py", str(httpd.server_port)],
+                                       cwd=ROOT, check=True, timeout=240)
+                    finally:
+                        httpd.shutdown()
+                        thread.join()
+            else:
+                subprocess.run([sys.executable, "tools/probe_minigame_party.py"], cwd=ROOT, check=True, timeout=90)
             if mini:
                 subprocess.run(["node", "tools/test_mini_runtime.cjs", "--live"], cwd=ROOT, check=True, timeout=100)
             if web_port:
@@ -68,10 +80,11 @@ def run(mini, web_port, minutes):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--four", action="store_true", help="Play one 2v2 match in four isolated WebGL clients")
     parser.add_argument("--mini", action="store_true", help="Also drive both generated mini game previews")
     parser.add_argument("--web-port", type=int, help="Serve built WebGL during a timed manual test")
     parser.add_argument("--minutes", type=int, default=15)
     args = parser.parse_args()
     if not 1 <= args.minutes <= 60 or (args.web_port is not None and not 1 <= args.web_port <= 65535):
         parser.error("Specify 1 to 60 minutes and a valid port")
-    run(args.mini, args.web_port, args.minutes)
+    run(args.mini, args.web_port, args.minutes, args.four)
