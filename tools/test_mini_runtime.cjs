@@ -67,12 +67,19 @@ async function auth(platform) {
   console.log('MOCK_CHANNEL_OK',platform);
 }
 
-async function play(label, name, id) {
+async function boot(label, name, launch) {
   const root=path.resolve(__dirname, '../client/Builds',label);
   const handlers={},packages=[],calls=[],messages=[],commands=[];
   let error, socket, latest, frames=0, hidden;
   const ctx=new Proxy({fillText(text){messages.push(text);}}, {get:(o,k)=>o[k]||(()=>{})});
+  const storage=new Map();
+  let share,show;
   const sdk={
+    getStorageSync:key=>storage.get(key),
+    setStorageSync:(key,value)=>storage.set(key,value),
+    getLaunchOptionsSync:()=>({query:launch}),
+    onShow(fn){show=fn;},
+    shareAppMessage(p){share=p;},
     getSystemInfoSync:()=>({windowWidth:1920,windowHeight:1080,pixelRatio:1}),
     createCanvas:()=>({getContext:()=>ctx}),
     createInnerAudioContext:()=>({play(){},stop(){}}),
@@ -110,38 +117,95 @@ async function play(label, name, id) {
   };
   for(const t of ['Start','End','Cancel','Move'])sdk['onTouch'+t]=fn=>{handlers[t]=fn;};
   global[name]=sdk;
-  require(path.join(root,'game.js'));
+  const entry=path.join(root,'game.js');
+  delete require.cache[entry];
+  require(entry);
   await until(()=>error||handlers.Start,'menu');
   assert(!error);assert.deepEqual(packages,[]);assert.deepEqual(calls,[]);
   const tap=(x,y)=>{const e={changedTouches:[{identifier:1,clientX:x,clientY:y}]};handlers.Start(e);handlers.End(e);};
+  return {tap,packages,messages,calls,commands,storage,hidden,show,
+    get share(){return share;},get socket(){return socket;},get latest(){return latest;},get frames(){return frames;}};
+}
+async function play(label,name,id) {
+  const peer=await boot(label,name);
+  const {tap,packages,messages,calls,commands,hidden}=peer;
   tap(1640,745);
   await until(()=>messages.some(s=>String(s).includes('已登录')),'login');
   assert.deepEqual(calls,['login']);
   const x=id==='desert'?530:820;
   tap(x,895);tap(1060,855);assert.deepEqual(packages,[]);
   tap(x,895);tap(1390,855);
-  await until(()=>frames>=2,'server snapshots '+id);
+  await until(()=>peer.frames>=2,'server snapshots '+id);
   assert.deepEqual(packages,['battle',id]);
-  assert.equal(latest.map_id,id);
+  assert.equal(peer.latest.map_id,id);
   tap(1755,855);
   await until(()=>commands.includes('place_bubble'),'place bubble');
-  const first=socket,room=latest.room_id;
+  const first=peer.socket,room=peer.latest.room_id;
   first.close();
-  await until(()=>socket!==first && socket.readyState===1,'reconnect websocket '+id);
-  const before=frames;
-  await until(()=>frames>before,'reconnect snapshots '+id);
-  assert.equal(latest.room_id,room);
+  await until(()=>peer.socket!==first && peer.socket.readyState===1,'reconnect websocket '+id);
+  const before=peer.frames;
+  await until(()=>peer.frames>before,'reconnect snapshots '+id);
+  assert.equal(peer.latest.room_id,room);
   assert.equal(calls.filter(c=>c==='reconnect').length,1);
   assert.deepEqual(packages,['battle',id]);
   hidden();tap(1614,65);
-  await until(()=>socket.readyState===3,'leave');
-  console.log('MINI_SANDBOX_OK',label,packages,frames,calls,commands);
+  await until(()=>peer.socket.readyState===3,'leave');
+  console.log('MINI_SANDBOX_OK',label,packages,peer.frames,calls,commands);
   delete global[name];
+}
+async function pair() {
+  const host=await boot('WeChatPreview','wx');
+  const yes=p=>p.tap(1390,855),alt=p=>p.tap(1060,855);
+  const has=(p,text)=>p.messages.includes(text);
+  host.tap(1650,650);yes(host);yes(host);
+  assert.deepEqual(host.packages,[]);
+  yes(host);
+  await until(()=>has(host,'等好友准备'),'wait for friends');
+  alt(host);
+  assert.match(host.share.query,/^room=[1-9][0-9]{5}$/);
+  const room=host.share.query.slice(5);
+  const guest=await boot('DouyinPreview','tt',{room});
+  assert(has(guest,'好友邀请'));
+  alt(guest);
+  guest.show({query:{room:'invalid'}});
+  assert.deepEqual(guest.calls,[]);
+  guest.show({query:{room}});
+  yes(guest);
+  await until(()=>has(guest,'下载并进入'),'guest consent');
+  assert.deepEqual(guest.packages,[]);
+  assert(!guest.calls.includes('join'));
+  yes(guest);
+  await until(()=>has(guest,'准备'),'guest joined');
+  assert.deepEqual(guest.packages,['battle']);
+  yes(guest);
+  await until(()=>has(host,'开战'),'host ready');
+  yes(host);
+  await until(()=>host.frames>1&&guest.frames>1,'both in battle');
+  assert.equal(guest.latest.room_id,host.latest.room_id);
+  assert.equal(guest.latest.players.filter(p=>!p.is_bot).length,2);
+  assert(guest.calls.includes('reconnect'));
+  for(const p of [host,guest]) {
+    assert.deepEqual(p.packages,['battle']);
+    assert(!p.calls.includes('complete')||p.storage.size>0);
+    assert(p.calls.includes('start')===(p===host));
+  }
+  const tutorial=has(host,'跳过引导');
+  if(tutorial) {
+    host.tap(1614,163);
+    await until(()=>host.calls.includes('complete')&&host.storage.size,'skip saves');
+  }
+  host.tap(1755,855);
+  await until(()=>guest.latest.bubbles?.length,'guest sees host bubble');
+  await until(()=>host.latest.phase==='finished' && guest.latest.phase==='finished','paired settlement');
+  assert(has(host,'再接再厉') && has(guest,'胜利'));
+  console.log('MINI_FRIENDS_OK wx + tt, cold/warm invite, consent, ready, private tickets, bubble, both results');
+  delete global.wx;delete global.tt;
 }
 (async()=>{
   for(const platform of ['minigame_wechat','minigame_douyin'])await auth(platform);
   if(process.argv.includes('--live')) {
     await play('WeChatPreview','wx','desert');
     await play('DouyinPreview','tt','pig');
+    await pair();
   }
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>process.exit(process.exitCode||0));
