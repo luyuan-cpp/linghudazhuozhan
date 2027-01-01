@@ -58,7 +58,7 @@
   },
   "mixed": {
     "full_unity_guest": true,
-    "tick": 245,
+    "tick": 233,
     "winner": 1,
     "teams": [
       1,
@@ -69,10 +69,10 @@
     "rescues": 1,
     "reconnected": true,
     "frames": [
-      124,
-      124,
+      118,
+      117,
       116,
-      107
+      105
     ],
     "actions": [
       [
@@ -95,8 +95,18 @@
         "combo"
       ]
     ],
-    "client": "56e7c39",
-    "settled": true
+    "client": "6be8990",
+    "settled": true,
+    "events": {
+      "offline": 10,
+      "connected": 32,
+      "moved": 36,
+      "trapped": 78,
+      "rescued": 86,
+      "call": 88,
+      "combo": 92,
+      "opponents_trapped": 152
+    }
   },
   "mini": {
     "preview": "1a64632",
