@@ -1,0 +1,109 @@
+{
+  "platform": "1b0bdb670",
+  "battle": "f44c23e",
+  "environment": "loopback sandbox / 20 Hz",
+  "webgl": {
+    "full_unity_guest": false,
+    "tick": 246,
+    "winner": 1,
+    "teams": [
+      1,
+      2,
+      2,
+      1
+    ],
+    "rescues": 1,
+    "reconnected": true,
+    "frames": [
+      123,
+      115,
+      116,
+      109
+    ],
+    "actions": [
+      [
+        "stop",
+        "move",
+        "stop",
+        "place_bubble",
+        "combo"
+      ],
+      [
+        "stop",
+        "place_bubble"
+      ],
+      [
+        "stop",
+        "place_bubble"
+      ],
+      [
+        "stop",
+        "stop",
+        "rescue",
+        "combo"
+      ]
+    ],
+    "client": "1a64632",
+    "settled": true,
+    "events": {
+      "offline": 24,
+      "connected": 40,
+      "moved": 42,
+      "trapped": 86,
+      "rescued": 104,
+      "call": 106,
+      "combo": 108,
+      "opponents_trapped": 166
+    }
+  },
+  "mixed": {
+    "full_unity_guest": true,
+    "tick": 245,
+    "winner": 1,
+    "teams": [
+      1,
+      2,
+      2,
+      1
+    ],
+    "rescues": 1,
+    "reconnected": true,
+    "frames": [
+      124,
+      124,
+      116,
+      107
+    ],
+    "actions": [
+      [
+        "stop",
+        "move",
+        "place_bubble",
+        "stop",
+        "combo"
+      ],
+      [
+        "stop",
+        "place_bubble"
+      ],
+      [
+        "stop",
+        "place_bubble"
+      ],
+      [
+        "rescue",
+        "combo"
+      ]
+    ],
+    "client": "56e7c39",
+    "settled": true
+  },
+  "mini": {
+    "preview": "1a64632",
+    "sdk": "mock",
+    "wechat": 2,
+    "douyin": 2,
+    "tick": 187,
+    "winner": 1
+  }
+}
