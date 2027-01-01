@@ -1,0 +1,97 @@
+{
+  "files": [
+    {
+      "file": "Build/webgl.data.br",
+      "bytes": 13325869,
+      "sha256": "c476bf4db48c14c6d3d47440ed227a1a850fc4e997027ea59572f9c77a9c0e4c"
+    },
+    {
+      "file": "Build/webgl.framework.js.br",
+      "bytes": 70478,
+      "sha256": "fdd0b46eb8893a473d9836da187c88a17d0cc055dfa50a9a216e2c9c1d6b8d40"
+    },
+    {
+      "file": "Build/webgl.loader.js",
+      "bytes": 27909,
+      "sha256": "6751e2a1a8ade8e3ab3ad9244d01a495b4e8321895ccc7772fbccb3d46c55da2"
+    },
+    {
+      "file": "Build/webgl.wasm.br",
+      "bytes": 6201028,
+      "sha256": "47d5c0dfdad317288914d46bc3445761814644d810e3a4574056df8394c6e974"
+    },
+    {
+      "file": "index.html",
+      "bytes": 6395,
+      "sha256": "9ac684e98a535a274e81f6490cc06bd08ad3e582d556e19a88ca1634ded4c8dd"
+    },
+    {
+      "file": "StreamingAssets/cdn_manifest.json",
+      "bytes": 1699,
+      "sha256": "a92053e0a2e09553ae6bb14faeba426a51d608c1fb99129f0f2a301ece949410"
+    },
+    {
+      "file": "TemplateData/favicon.ico",
+      "bytes": 2305,
+      "sha256": "9c13beb90ee8f70580d52a21d5233970d1c89e71e4a34a462c22610941c3c77f"
+    },
+    {
+      "file": "TemplateData/fullscreen-button.png",
+      "bytes": 175,
+      "sha256": "21221581673a54b8139d408d4a3f8d2b879e86827d4b6fc53b995ff7a99ee3e9"
+    },
+    {
+      "file": "TemplateData/MemoryProfiler.png",
+      "bytes": 665,
+      "sha256": "0ce87be20d0c24ab6cb73b57de2004da261cc2a641e69319c6ae3fe11fc85483"
+    },
+    {
+      "file": "TemplateData/progress-bar-empty-dark.png",
+      "bytes": 96,
+      "sha256": "bbee7131afe8a3365906240d89184dc86234c119467f390bc4bc6802328fdb4d"
+    },
+    {
+      "file": "TemplateData/progress-bar-empty-light.png",
+      "bytes": 109,
+      "sha256": "143696c060ad43d6c30f19ff5f49000927a139a2a1e4c9f45fafaa2b90d7d2be"
+    },
+    {
+      "file": "TemplateData/progress-bar-full-dark.png",
+      "bytes": 74,
+      "sha256": "3306a6244dcb3926fca38a28e3ced589df8ff1beed955eb17c0bbf01c918bc62"
+    },
+    {
+      "file": "TemplateData/progress-bar-full-light.png",
+      "bytes": 84,
+      "sha256": "12395ea785480c5cdf12fade6e6cbf49666d5bb1cef7240c113dbcba6bdc5c87"
+    },
+    {
+      "file": "TemplateData/style.css",
+      "bytes": 1666,
+      "sha256": "e63446cac89000ac9f062ab7f490c1de8c7afbbe6fc336707ca6502715e6c6f2"
+    },
+    {
+      "file": "TemplateData/unity-logo-dark.png",
+      "bytes": 3042,
+      "sha256": "c1b72d26c096487dabc948b54bc203f8dac7ed4e3f5733918798e858acb4b159"
+    },
+    {
+      "file": "TemplateData/unity-logo-light.png",
+      "bytes": 3077,
+      "sha256": "002990aea0d946833cadc1519d5b7e50a4570bd537a0517dd79a59d3eec84da7"
+    },
+    {
+      "file": "TemplateData/unity-logo-title-footer.png",
+      "bytes": 1151,
+      "sha256": "9e8b3bdb67c2446d16362fe59449d892100931dbbadfe6a9d923a4142b57a79f"
+    },
+    {
+      "file": "TemplateData/webmemd-icon.png",
+      "bytes": 1670,
+      "sha256": "c56f5494640cedda273aad38d58e6ab9da625d5b3f4d875c0ff92c6192a569c2"
+    }
+  ],
+  "distribution_bytes": 19647492,
+  "limit_bytes": 4194304,
+  "under_limit": false
+}

@@ -2,7 +2,9 @@
 
 > 先看 [本轮实测与未通过项](docs/DELIVERY_STATUS.md) 和 [七个状态的像素评分卡](docs/VISUAL_SCORECARD.md)。下表为 2026-12-31 核验版本。第 2 节是 2026-12-10 的历史记录，旧结论不用于本轮签收。
 
-> [主城冷启动](docs/reports/webgl_cold_9d4e20c.json) 实测 4,138,080 B。[完整大厅分包](docs/reports/webgl_split_c1231c3.json) 单独冷启动 19,641,404 B。微信与抖音[小游戏预览主包](docs/reports/mini_9d4e20c.json) 各 2,705,660 B，未做渠道编译。现有四张横屏稿，竖屏与另外两套主题尚未定稿。平台服基于上游快照独立建仓，按基线差异选取修复，不直接合并无共同祖先的分支。
+> [双人验收与操作](docs/FRIEND_ROOMS.md) 已覆盖邀请链接、手输六位码、独立领票、重连、双端胜负、合作结算和首局引导。
+
+> [主城冷启动](docs/reports/webgl_cold_2c44b8c.json) 实测 4,163,826 B。[完整大厅](docs/reports/webgl_split_dfd9ec9.json) 单独冷启动 19,641,887 B。微信与抖音[小游戏预览主包](docs/reports/mini_2c44b8c.json) 各 2,715,241 B，未做渠道编译。现有四张横屏稿，竖屏与另外两套主题尚未定稿。平台服基于上游快照独立建仓，按基线差异选取修复，不直接合并无共同祖先的分支。
 
 ## 1. 仓库矩阵与远端核验 Commit SHA
 
@@ -10,9 +12,9 @@
 |---|---|---|---|---|
 | 主控仓 | `https://github.com/luyuan-cpp/linghudazhuozhan` | Public | `main` | 随本次主控仓提交更新 |
 | 美术子模块 (`art/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-art` | **Private (LFS)** | `main` | `e115459ce6060928ff21856f594eabe3ab1e3454` |
-| Unity 客户端 (`client/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-client` | Public | `main` | `c1231c33d87e5fe6074f4faf602d51f7807ae385` |
-| 平台服 (`server-platform/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-platform` | Public | `main` | `853615878e079e4997fe1e97c11a96f581a017fb` |
-| 独立战斗服 (`server-battle/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-battle` | Public | `main` | `10f414be0e58b14b73d73f3d64bc4ec780bb2370` |
+| Unity 客户端 (`client/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-client` | Public | `main` | `dfd9ec9575c85eafa99fcd43cfa95e09ce71eff9` |
+| 平台服 (`server-platform/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-platform` | Public | `main` | `347bed3c4f6a36f7170370cfa1ea6867bf4b5ddb` |
+| 独立战斗服 (`server-battle/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-battle` | Public | `main` | `63b62bc9e6e91401dc704de5d3fe63d4c86860b4` |
 
 - **美术源私库基线**：`luyuan-cpp/qqtang-daoist-art-backup` 提交 `d48dead250316a4634682859f579f304601e0596`（全量 377 张地图 721 条路径成品齐备，末批补齐 8 条原生图形路径 / 49 帧位，原仓 113/113 测试通过）。
 - **平台服上游基线**：`luyuan-cpp/xuanming-server-mmo` `main` 提交 `921f7e89ce37e5382bf6974b1b87fd76a054f088`（零修改任何上游原有文件）。

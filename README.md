@@ -4,7 +4,9 @@
 
 > 换电脑无缝接续与全量核验清单见 [`HANDOFF_PROGRESS.md`](HANDOFF_PROGRESS.md)；服务端架构评估、全平台适配与良心商业化设计见 [`docs/ARCHITECTURE_AND_FAIRPLAY.md`](docs/ARCHITECTURE_AND_FAIRPLAY.md)。
 
-> **当前为本地联调版。** WebGL 主城可直接开局。[冷启动实测](docs/reports/webgl_cold_9d4e20c.json) 78 个文件共 4,138,080 B（3.95 MiB）。沙海、小猪村和探险秘境按需下载。[完整大厅](docs/reports/webgl_split_c1231c3.json) 冷启动 18.73 MiB，首次完整演武另需确认 19.16 MiB。微信、抖音预览工程各自的主包均为 2.58 MiB。三风格、竖屏和真实渠道仍待验收。[交付状态与复测](docs/DELIVERY_STATUS.md) · [画面对照与评分](docs/VISUAL_SCORECARD.md) · [平衡数据](docs/BALANCE_SIM.md) · [渠道与部署](deploy/README.md)
+> [六位码好友开黑与 45 秒引导](docs/FRIEND_ROOMS.md) 已通过本机双人实战。运行 `python tools/run_party_test.py --web-port 28752 --minutes 30`，分别从两个本机入口建房和加入。
+
+> **当前为本地联调版。** WebGL 主城可直接开局。[冷启动实测](docs/reports/webgl_cold_2c44b8c.json) 78 个文件共 4,163,826 B（3.97 MiB）。沙海、小猪村和探险秘境按需下载。[完整大厅](docs/reports/webgl_split_dfd9ec9.json) 单独冷启动 18.73 MiB，首次完整演武另需确认 19.16 MiB。微信、抖音预览工程各自的主包均为 2.59 MiB。三风格、竖屏和真实渠道仍待验收。[交付状态与复测](docs/DELIVERY_STATUS.md) · [画面对照与评分](docs/VISUAL_SCORECARD.md) · [平衡数据](docs/BALANCE_SIM.md) · [渠道与部署](deploy/README.md)
 
 ## 仓库与 Submodule 结构（统一归属美术对应账号 `luyuan-cpp`）
 
