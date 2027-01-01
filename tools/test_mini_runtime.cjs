@@ -70,7 +70,7 @@ async function auth(platform) {
 async function boot(label, name, launch) {
   const root=path.resolve(__dirname, '../client/Builds',label);
   const handlers={},packages=[],calls=[],messages=[],commands=[];
-  let error, socket, latest, frames=0, hidden;
+  let error, socket, latest, frames=0, hidden, uid;
   const ctx=new Proxy({fillText(text){messages.push(text);}}, {get:(o,k)=>o[k]||(()=>{})});
   const storage=new Map();
   let share,show;
@@ -104,7 +104,9 @@ async function boot(label, name, launch) {
       calls.push(o.url.split('/').pop());
       try {
         const r=await fetch(o.url,{method:o.method,headers:o.header,body:JSON.stringify(o.data)});
-        o.success({statusCode:r.status,data:await r.json()});
+        const data=await r.json();
+        if(o.url.endsWith('/login')) uid=data.profile?.user_id;
+        o.success({statusCode:r.status,data});
       }catch(e){o.fail(e);}
     },
     connectSocket({url}){
@@ -124,7 +126,7 @@ async function boot(label, name, launch) {
   assert(!error);assert.deepEqual(packages,[]);assert.deepEqual(calls,[]);
   const tap=(x,y)=>{const e={changedTouches:[{identifier:1,clientX:x,clientY:y}]};handlers.Start(e);handlers.End(e);};
   return {tap,packages,messages,calls,commands,storage,hidden,show,
-    get share(){return share;},get socket(){return socket;},get latest(){return latest;},get frames(){return frames;}};
+    get uid(){return uid;},get share(){return share;},get socket(){return socket;},get latest(){return latest;},get frames(){return frames;}};
 }
 async function play(label,name,id) {
   const peer=await boot(label,name);
@@ -192,7 +194,7 @@ async function pair() {
   const tutorial=has(host,'跳过引导');
   if(tutorial) {
     host.tap(1614,163);
-    await until(()=>host.calls.includes('complete')&&host.storage.size,'skip saves');
+    await until(()=>host.calls.includes('complete')&&[...host.storage.keys()].some(k=>k.startsWith('lh-guide-')),'skip saves');
   }
   host.tap(1755,855);
   await until(()=>guest.latest.bubbles?.length,'guest sees host bubble');
@@ -201,11 +203,59 @@ async function pair() {
   console.log('MINI_FRIENDS_OK wx + tt, cold/warm invite, consent, ready, private tickets, bubble, both results');
   delete global.wx;delete global.tt;
 }
+async function squad() {
+  const yes=p=>p.tap(1390,855), extra=p=>p.tap(545,749);
+  const host=await boot('WeChatPreview','wx');
+  const peers=[host], has=(p,s)=>p.messages.includes(s);
+  host.tap(1650,650);extra(host);yes(host);yes(host);
+  await until(()=>has(host,'等满四人'),'strict lobby');
+  host.tap(1060,855);
+  const room=host.share.query.slice(5);
+  for(const name of ['tt','wx','tt']) {
+    const p=await boot(name==='tt'?'DouyinPreview':'WeChatPreview',name,{room});
+    peers.push(p);yes(p);
+    await until(()=>has(p,'下载并进入'),'download consent');
+    assert.deepEqual(p.packages,[]);
+    yes(p);
+    await until(()=>p.calls.includes('join')&&p.messages.some(s=>String(s).includes('/4')),'joined');
+  }
+  assert.equal(new Set(peers.map(p=>p.uid)).size,4);
+  await until(()=>has(host,'换搭档'),'host can change partner');
+  for(const p of peers) p.messages.length=0;
+  extra(host);
+  await until(()=>peers.every(p=>p.messages.some(s=>String(s).startsWith('4  青队'))),'updated team list');
+  for(const guest of peers.slice(1)) yes(guest);
+  await until(()=>has(host,'开战'),'four ready');
+  yes(host);
+  const all=check=>peers.every(p=>p.latest&&check(p.latest));
+  const me=(s,p)=>s.players.find(m=>m.user_id===p.uid);
+  await until(()=>all(s=>s.players.length===4&&s.players.every(m=>m.connected&&!m.is_bot)),'four sockets');
+  const ally=peers[3], skill=()=>ally.tap(1630,305);
+  for(const p of peers) {
+    assert.deepEqual(p.packages,['battle']);
+    assert.deepEqual(peers.map(x=>me(p.latest,x).team_id),[1,2,2,1]);
+  }
+  host.tap(1755,855);
+  await until(()=>all(s=>me(s,host).state==='trapped'),'host trapped');
+  skill();
+  await until(()=>all(s=>me(s,ally).rescues===1&&me(s,ally).needles===0),'remote rescue');
+  host.tap(1630,305);
+  await until(()=>all(s=>me(s,host).combo_ticks>0),'combo invite');
+  skill();
+  await until(()=>all(s=>me(s,host).shield_ticks>0&&me(s,ally).shield_ticks>0),'shared shield');
+  for (const p of peers.slice(1,3)) p.tap(1755,855);
+  await until(()=>all(s=>s.phase==='finished'&&s.winner_team===1),'four settlements');
+  assert.equal(new Set(peers.map(p=>p.latest.tick)).size,1);
+  assert(peers.every(p=>has(p,me(p.latest,p).team_id===1?'胜利':'再接再厉')));
+  console.log('MINI_SQUAD_OK 2 wx + 2 tt, partner swap, rescue, combo, team 1 won at tick',host.latest.tick);
+  delete global.wx;delete global.tt;
+}
 (async()=>{
   for(const platform of ['minigame_wechat','minigame_douyin'])await auth(platform);
   if(process.argv.includes('--live')) {
     await play('WeChatPreview','wx','desert');
     await play('DouyinPreview','tt','pig');
     await pair();
+    await squad();
   }
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>process.exit(process.exitCode||0));
