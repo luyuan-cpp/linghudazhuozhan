@@ -37,11 +37,21 @@ def main():
     users = {user["profile"]["user_id"] for user in (host, guest)}
     assert len(users) == 2
     expedition = {"mode": "coop_expedition", "map_id": "exploration", "affix": "treasure_drop"}
-    room_id = post("rooms/create", expedition, host)["room"]["room_id"]
+    created = post("rooms/create", dict(expedition, friend_room=True), host)["room"]
+    code = created["room_code"]
+    assert len(code) == 6 and code.isdecimal() and created["invite_expires_at"] > time.time()
+    lookup = post("rooms/lookup", {"room_code": code}, guest)["room"]
+    room_id = created["room_id"]
+    assert lookup["room_id"] == room_id and lookup["map_id"] == "exploration"
     room = {"room_id": room_id}
-    post("rooms/join", room, guest)
+    joined = post("rooms/join", dict(room, room_code=code), guest)["room"]
+    assert len(joined["members"]) == 2 and not joined["members"][1]["ready"]
+    post("rooms/ready", dict(room, ready=True), guest)
+    assert all(member["ready"] for member in post("rooms/status", room, host)["room"]["members"])
+    print("FRIEND_CODE_OK private lookup, two members ready")
     first = post("rooms/start", room, host)
     assert [t["user_id"] for t in first["member_tickets"]] == [host["profile"]["user_id"]]
+    assert post("rooms/status", room, guest)["room"]["status"] == "in_battle"
     second = post("rooms/reconnect", room, guest)
     assert first["ticket"] != second["ticket"]
 
@@ -66,7 +76,14 @@ def main():
         a.send_json({"cmd": "resign", "seq": 10})
         b.send_json({"cmd": "resign", "seq": 11})
         assert any(a.recv_json().get("phase") == "finished" for _ in range(30))
-        print("SANDBOX_MATCH_OVER_OK")
+        assert any(b.recv_json().get("phase") == "finished" for _ in range(40))
+        for _ in range(30):
+            if post("rooms/status", room, guest)["room"]["status"] == "finished":
+                break
+            time.sleep(.2)
+        else:
+            raise AssertionError("missing settlement callback")
+        print("SANDBOX_MATCH_OVER_OK both peers and lobby settlement")
     finally:
         a.close()
         if b is not None:
