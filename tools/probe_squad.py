@@ -61,7 +61,7 @@ class Peer:
         return next((p for p in self.latest.get("players", []) if p["user_id"] == user), {})
 
 
-def play(peers, url):
+def play(peers, url, drop):
     host = peers[0]
     host.load(url)
     host.tap((1650, 650))
@@ -108,6 +108,18 @@ def play(peers, url):
         assert p.latest["room_id"] == room["room_id"]
         assert [p.player(m["user_id"])["team_id"] for m in room["members"]] == [1, 2, 2, 1]
     ally = peers[3]
+    # Transport loss must revoke the old session and leave the team intact.
+    drop.write_bytes(ally.uid.encode())
+    wait_for("PARTNER_OFFLINE", lambda p: p == ally or not p.player(ally.uid)["connected"], 5)
+    prior = ally.frames
+    wait_for("RECONNECTED", lambda p: ally.frames > prior and p.player(ally.uid)["connected"])
+    assert ally.player(ally.uid)["team_id"] == 1
+    origin = host.player(host.uid)["x"]
+    host.page.keyboard.down("d")
+    try:
+        wait_for("MOVEMENT", lambda p: p.player(host.uid)["x"] > origin + .3)
+    finally:
+        host.page.keyboard.up("d")
     host.tap((1755, 855))
     wait_for("TRAPPED", lambda p: p.player(host.uid)["state"] == "trapped")
     ally.shot("02-rescue")
@@ -120,6 +132,7 @@ def play(peers, url):
     ally.tap((1635, 303))
     wait_for("CAST", lambda p: all(p.player(m.uid).get("shield_ticks", 0) > 0 for m in (host, ally)))
     host.shot("03-combo")
+    assert all(any(ev["kind"] == "combo_cast" for ev in p.latest["events"]) for p in peers)
     for enemy in peers[1:3]:
         enemy.page.keyboard.press("Space")
     wait_for("BOTH_TRAPPED", lambda p: all(p.player(m.uid)["state"] == "trapped" for m in peers[1:3]))
@@ -131,27 +144,20 @@ def play(peers, url):
         assert peer.player(host.uid)["combo_used"] and peer.player(ally.uid)["combo_used"]
         assert not peer.errors and "resign" not in peer.actions
         peer.shot(f"04-result-{i+1}")
-    # Poll through authenticated browser traffic recorded on the host, without saving a ticket.
-    result = host.page.request.post("http://127.0.0.1:19480/api/v1/rooms/status",
-        headers={"Authorization":host.auth}, data={"room_id":room["room_id"]})
-    assert result.ok and result.json()["room"]["status"] == "finished", "missing settlement callback"
-    data = dict(tick=host.latest["tick"], winner=1, teams=[1,2,2,1], settled=True, rescues=1,
+    # TestLiveParty independently checks that the signed settlement was processed.
+    data = dict(tick=host.latest["tick"], winner=1, teams=[1, 2, 2, 1], rescues=1, reconnected=True,
                 frames=[p.frames for p in peers], actions=[p.actions for p in peers])
     (OUT / "match.json").write_text(json.dumps(data, indent=2), encoding="utf8")
     print("FOUR_WEBGL_OK", data, flush=True)
 
 
-def main(port):
+def main(port, drop):
     OUT.mkdir(exist_ok=True, parents=True)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel=os.getenv("LH_BROWSER", "chrome"), headless=True)
         peers = [Peer(browser) for _ in range(4)]
-        def remember(request):
-            if request.url.endswith("/rooms/start") and request.method == "POST":
-                peers[0].auth = request.headers["authorization"]
-        peers[0].page.on("request", remember)
         try:
-            play(peers, f"http://127.0.0.1:{port}/")
+            play(peers, f"http://127.0.0.1:{port}/", drop)
         except Exception:
             for i,p in enumerate(peers):
                 print("peer",i+1,p.frames,p.errors[:2],p.actions[-5:])
@@ -162,4 +168,4 @@ def main(port):
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]))
+    main(int(sys.argv[1]), Path(sys.argv[2]))

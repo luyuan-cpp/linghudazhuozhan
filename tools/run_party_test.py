@@ -24,7 +24,7 @@ def run(mini, web_port, minutes, four=False):
     with tempfile.TemporaryDirectory(prefix="lh-party-") as tmp:
         marker = Path(tmp) / "running"
         marker.touch()
-        env = dict(os.environ, LH_PARTY_TEST_MARKER=str(marker), LH_PARTY_TEST_SECRET=secrets.token_urlsafe(32),
+        env = dict(os.environ, LH_PARTY_FOUR="1" if four else "0", LH_PARTY_TEST_MARKER=str(marker), LH_PARTY_TEST_SECRET=secrets.token_urlsafe(32),
                    GAME_AUTH_MODE="sandbox", GAME_PAY_MODE="sandbox", GAME_AD_MODE="sandbox")
         children = []
         try:
@@ -50,7 +50,7 @@ def run(mini, web_port, minutes, four=False):
                     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
                     thread.start()
                     try:
-                        subprocess.run([sys.executable, "tools/probe_squad.py", str(httpd.server_port)],
+                        subprocess.run([sys.executable, "tools/probe_squad.py", str(httpd.server_port), str(marker) + ".drop"],
                                        cwd=ROOT, check=True, timeout=240)
                     finally:
                         httpd.shutdown()
