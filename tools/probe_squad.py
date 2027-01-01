@@ -7,7 +7,8 @@ import time
 
 from playwright.sync_api import sync_playwright
 
-OUT = Path(".local/squad")
+MIXED = "--unity-guest" in sys.argv
+OUT = Path(".local/squad-mixed" if MIXED else ".local/squad")
 CONFIRM = (1390, 855)
 EXTRA = (545, 749)
 
@@ -37,6 +38,9 @@ class Peer:
     def tap(self, point):
         self.page.mouse.click(*point)
 
+    def skill(self, key):
+        self.tap((1635, 303))
+
     def shot(self, name):
         self.page.screenshot(path=OUT / (name + ".png"), timeout=15000)
 
@@ -61,6 +65,32 @@ class Peer:
         return next((p for p in self.latest.get("players", []) if p["user_id"] == user), {})
 
 
+class UnityGuest(Peer):
+    def load(self, url):
+        self.page.goto(url, wait_until="networkidle", timeout=90000)
+        self.page.locator("#unity-loading-container").wait_for(state="hidden", timeout=90000)
+        self.page.wait_for_timeout(3500)
+        self.canvas = self.page.locator("#unity-canvas").bounding_box()
+        self.shot("00-invite")
+
+    def tap(self, point):
+        x, y = point
+        c = self.canvas
+        scale = c["width"]/1920
+        self.page.mouse.click(c["x"] + x*scale, c["y"] + c["height"]/2 + (y-540)*scale, delay=200)
+
+    def accept(self):
+        self.room("lookup", CONFIRM)
+        self.page.wait_for_timeout(1400)
+        self.shot("00-consent")
+        return self.room("join", CONFIRM)
+
+    def skill(self, key):
+        self.page.keyboard.down(key)
+        self.page.wait_for_timeout(200)
+        self.page.keyboard.up(key)
+
+
 def play(peers, url, drop):
     host = peers[0]
     host.load(url)
@@ -70,14 +100,18 @@ def play(peers, url, drop):
     assert initial["two_vs_two"] and len(initial["room_code"]) == 6
     host.uid = initial["host_user_id"]
     for i, guest in enumerate(peers[1:], 1):
-        if i == 3:
-            guest.load(url)
-            guest.tap((1650, 650))
-            guest.tap((1050, 855))
-            guest.page.keyboard.type(initial["room_code"])
+        if isinstance(guest, UnityGuest):
+            guest.load(url + "full/?room=" + initial["room_code"])
+            room = guest.accept()
         else:
-            guest.load(url + "?room=" + initial["room_code"])
-        room = guest.room("join", CONFIRM)
+            if i == 2:
+                guest.load(url)
+                guest.tap((1650, 650))
+                guest.tap((1050, 855))
+                guest.page.keyboard.type(initial["room_code"])
+            else:
+                guest.load(url + "?room=" + initial["room_code"])
+            room = guest.room("join", CONFIRM)
         assert room["two_vs_two"] and len(room["members"]) == i+1
         guest.uid = room["members"][-1]["user_id"]
     assert len({p.uid for p in peers}) == 4
@@ -123,15 +157,17 @@ def play(peers, url, drop):
     host.tap((1755, 855))
     wait_for("TRAPPED", lambda p: p.player(host.uid)["state"] == "trapped")
     ally.shot("02-rescue")
-    ally.tap((1635, 303))
+    ally.skill("r")
     wait_for("RESCUED", lambda p: p.player(host.uid)["state"] == "alive" and
              p.player(ally.uid)["rescues"] == 1 and p.player(ally.uid)["needles"] == 0 and
              p.player(host.uid)["needles"] == 1)
     host.page.keyboard.press("t")
     wait_for("CALL", lambda p: p.player(host.uid).get("combo_ticks", 0) > 0)
-    ally.tap((1635, 303))
+    ally.skill("t")
     wait_for("CAST", lambda p: all(p.player(m.uid).get("shield_ticks", 0) > 0 for m in (host, ally)))
     host.shot("03-combo")
+    if MIXED:
+        ally.shot("03-unity")
     assert all(any(ev["kind"] == "combo_cast" for ev in p.latest["events"]) for p in peers)
     for enemy in peers[1:3]:
         enemy.page.keyboard.press("Space")
@@ -145,7 +181,7 @@ def play(peers, url, drop):
         assert not peer.errors and "resign" not in peer.actions
         peer.shot(f"04-result-{i+1}")
     # TestLiveParty independently checks that the signed settlement was processed.
-    data = dict(tick=host.latest["tick"], winner=1, teams=[1, 2, 2, 1], rescues=1, reconnected=True,
+    data = dict(full_unity_guest=MIXED, tick=host.latest["tick"], winner=1, teams=[1, 2, 2, 1], rescues=1, reconnected=True,
                 frames=[p.frames for p in peers], actions=[p.actions for p in peers])
     (OUT / "match.json").write_text(json.dumps(data, indent=2), encoding="utf8")
     print("FOUR_WEBGL_OK", data, flush=True)
@@ -155,7 +191,7 @@ def main(port, drop):
     OUT.mkdir(exist_ok=True, parents=True)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel=os.getenv("LH_BROWSER", "chrome"), headless=True)
-        peers = [Peer(browser) for _ in range(4)]
+        peers = [Peer(browser) for _ in range(3)] + [(UnityGuest if MIXED else Peer)(browser)]
         try:
             play(peers, f"http://127.0.0.1:{port}/", drop)
         except Exception:
