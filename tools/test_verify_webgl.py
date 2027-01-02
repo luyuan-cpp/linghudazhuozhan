@@ -100,8 +100,15 @@ class WebGLDistribution(unittest.TestCase):
         (self.root / "town.json").write_text('{"art":{"town":"image.webp"},"sounds":{}}')
         with self.assertRaisesRegex(ValueError, "Incomplete"):
             verify(self.root)
-        for name in ("town.woff", "town.js", "view.js", "cities.js", "online.js", "image.webp"):
+        for name in ("town.woff2", "town.js", "view.js", "cities.js", "online.js", "image.webp"):
             (self.root / name).write_bytes(b"test")
+        self.assertTrue(verify(self.root)["under_limit"])
+        # The previous release is checked before it can be archived during publication.
+        index = self.root / "index.html"
+        index.write_text(index.read_text() + "url('town.woff')")
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            verify(self.root)
+        (self.root / "town.woff2").rename(self.root / "town.woff")
         self.assertTrue(verify(self.root)["under_limit"])
         (self.root / "pig.zip").write_bytes(b"city")
         with self.assertRaisesRegex(ValueError, "remote city"):

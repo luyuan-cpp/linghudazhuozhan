@@ -73,8 +73,8 @@ def assemble(dest):
          str(TOOLCHAIN), str(ROOT / "cdn-dist/themes")])
     chars = "".join((dest / name).read_text(encoding="utf-8") for name in [*entries, "town.json"])
     subset.main([str(CLIENT / "Assets/Resources/Fonts/LXGWWenKaiLite-Medium.ttf"),
-                 "--text=" + "".join(sorted(set(chars))) + "0123456789", "--flavor=woff",
-                 "--no-hinting", "--name-IDs=*", "--output-file=" + str(dest / "town.woff")])
+                 "--text=" + "".join(sorted(set(chars))) + "0123456789", "--flavor=woff2",
+                 "--no-hinting", "--name-IDs=*", "--output-file=" + str(dest / "town.woff2")])
 
 
 def main():

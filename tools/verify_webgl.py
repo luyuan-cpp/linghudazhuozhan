@@ -99,7 +99,9 @@ def verify(folder):
             raise ValueError(f"missing, stale or ambiguous build file: {suffix}")
     if (folder / "town.json").exists():
         manifest = json.loads((folder / "town.json").read_text(encoding="utf-8"))
-        required = {"town.woff", "town.js", "view.js", "online.js", "cities.js",
+        # Old verified installations still reference WOFF while publish() archives them.
+        font = "town.woff" if "town.woff" in index and "town.woff2" not in index else "town.woff2"
+        required = {font, "town.js", "view.js", "online.js", "cities.js",
                     *manifest["art"].values(), *manifest["sounds"].values()}
         included = {f.relative_to(folder).as_posix() for f in files}
         if not required <= included or any(f.endswith(".zip") for f in included):
