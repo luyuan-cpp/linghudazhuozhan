@@ -4,7 +4,7 @@
 
 > [四人组队与双人回归](docs/FRIEND_ROOMS.md) 覆盖六位码和链接、换搭档、断线恢复、飞针、合体与四端结算。参见[三种四人组合实测](docs/reports/squad.json) 和 [5,000 局仿真](docs/SQUAD_BALANCE.md)。
 
-> [主城冷启动](docs/reports/webgl_cold_1a64632.json) 实测 4,174,154 B。[完整大厅](docs/reports/webgl_full_6be8990.json) 单独发行目录 19,645,179 B。微信与抖音[小游戏预览主包](docs/reports/mini_1a64632.json) 各 2,720,860 B，未做渠道编译。现有四张横屏稿，竖屏与另外两套主题尚未定稿。平台服基于上游快照独立建仓，按基线差异选取修复，不直接合并无共同祖先的分支。
+> [主城冷启动](docs/reports/webgl_cold_377e665.json) 实测 4,179,953 B。[完整大厅](docs/reports/webgl_full_6be8990.json) 单独发行目录 19,645,179 B。微信与抖音[小游戏预览主包](docs/reports/mini_377e665.json) 各 2,723,438 B，未做渠道编译。现有四张横屏稿，竖屏与另外两套主题尚未定稿。平台服基于上游快照独立建仓，按基线差异选取修复，不直接合并无共同祖先的分支。
 
 ## 1. 仓库矩阵与远端核验 Commit SHA
 
@@ -13,7 +13,7 @@
 | 主控仓 | `https://github.com/luyuan-cpp/linghudazhuozhan` | Public | `main` | 随本次主控仓提交更新 |
 | 美术子模块 (`art/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-art` | **Private (LFS)** | `main` | `e115459ce6060928ff21856f594eabe3ab1e3454` |
 | Unity 客户端 (`client/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-client` | Public | `main` | `6be8990a3979a1ef38bb54cbd1a71904cf37739b` |
-| 平台服 (`server-platform/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-platform` | Public | `main` | `1b0bdb670f018bd7d08ca6acd63faabb906f22b3` |
+| 平台服 (`server-platform/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-platform` | Public | `main` | `f9412bfe95063880de16ff3989214e992c2dbebb` |
 | 独立战斗服 (`server-battle/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-battle` | Public | `main` | `f44c23e30115be4aa259a99bc749405dcca816b5` |
 
 - **美术源私库基线**：`luyuan-cpp/qqtang-daoist-art-backup` 提交 `d48dead250316a4634682859f579f304601e0596`（全量 377 张地图 721 条路径成品齐备，末批补齐 8 条原生图形路径 / 49 帧位，原仓 113/113 测试通过）。

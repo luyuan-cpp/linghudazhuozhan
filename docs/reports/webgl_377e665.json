@@ -1,0 +1,397 @@
+{
+  "files": [
+    {
+      "file": "Build/Town.data.br",
+      "bytes": 858913,
+      "sha256": "639da170205185d8683c359f433fdab5210333f12b72bd3c64557527be50f941"
+    },
+    {
+      "file": "Build/Town.framework.js.br",
+      "bytes": 56965,
+      "sha256": "0374d57d8dbaa5b54f1c318357d2b6da838cb3e5d9c5dd23cd4efa5879dec17b"
+    },
+    {
+      "file": "Build/Town.loader.js",
+      "bytes": 27908,
+      "sha256": "13b1850fd06d2412364e93945da89c8b97066441fa1b7ff384a6d0accc6f7476"
+    },
+    {
+      "file": "Build/Town.wasm.br",
+      "bytes": 2190480,
+      "sha256": "8f66e6818d95d156e7803f347c8751d273f1650e79dd080b77341d5eaa8b512c"
+    },
+    {
+      "file": "cities.js",
+      "bytes": 5781,
+      "sha256": "c9a1612491a92a1bf109825d59b520f453c2344b68bf5d4f5d3e3c239fd3db89"
+    },
+    {
+      "file": "index.html",
+      "bytes": 1781,
+      "sha256": "e5abb7e93368128b4af0bfa900308fa6826d5ab85ac4e3a655aed7519e677177"
+    },
+    {
+      "file": "online.js",
+      "bytes": 3920,
+      "sha256": "aa7ee280190e6d536ea90d940645b813402e394a39732862c44b233a66704dd3"
+    },
+    {
+      "file": "town/1189.webp",
+      "bytes": 10544,
+      "sha256": "ddc2c667cf228e6e2774dbabed2aa7e4439cd268379d8c724551fb96de7a8ebf"
+    },
+    {
+      "file": "town/1445.webp",
+      "bytes": 10148,
+      "sha256": "d5876e73ecfcf1fe019a385c8d37e36c8d44eade21771e9c8c3591e97ed2b9fc"
+    },
+    {
+      "file": "town/17021.webp",
+      "bytes": 1058,
+      "sha256": "1a492b9bd7f9ea61da6ff113969c7582edfc5fa6d5417a398d1390f106dff264"
+    },
+    {
+      "file": "town/19032.webp",
+      "bytes": 1514,
+      "sha256": "1c32e4e90dedfa7a41300104ea0631dc36ea070eebb2c1343d9c35eb48cf564d"
+    },
+    {
+      "file": "town/5021.webp",
+      "bytes": 1886,
+      "sha256": "4f4ae07af9c700bbc4311ca59b090b1215d630096e5cc9aa5ca4e95123842efb"
+    },
+    {
+      "file": "town/5034.webp",
+      "bytes": 4354,
+      "sha256": "5689c42f022daf53cdaba173c554ae871abb88e9f1ef737b0a815dbef2b22654"
+    },
+    {
+      "file": "town/arena.webp",
+      "bytes": 108210,
+      "sha256": "df246511a0b34976c20b2d31096c98afc93210cd5d350db6787691c389a998c2"
+    },
+    {
+      "file": "town/btn_ad.webp",
+      "bytes": 3234,
+      "sha256": "32d3ea06971372e525cbf4c53a2948b210fb5f915a5eaaf594cfccfcc7bf0e5e"
+    },
+    {
+      "file": "town/btn_back.webp",
+      "bytes": 4128,
+      "sha256": "b2fc1e2d58c64ea8bf4f0825f4e16f4812b99a900e0e69b3cee8e7fb979bc1fb"
+    },
+    {
+      "file": "town/btn_cancel.webp",
+      "bytes": 4626,
+      "sha256": "d5598bdca26d599d89f235a1c0692f95de4a50ab64048fcb5cb6cd7042b1b4c9"
+    },
+    {
+      "file": "town/btn_clarity.webp",
+      "bytes": 1796,
+      "sha256": "da7ebacc81a412e8277e3a74186371e504f894677e2b3b6247006f53b97f0b33"
+    },
+    {
+      "file": "town/btn_close_x.webp",
+      "bytes": 4138,
+      "sha256": "c1a639020b66a5e42d79f41689dae3070136c3c74123fc9da3c9bff443b642d4"
+    },
+    {
+      "file": "town/btn_confirm.webp",
+      "bytes": 4534,
+      "sha256": "b600802cb1d37b5bbb71be2a55bb6f65acf139741e35c6ac79b766298cbbec97"
+    },
+    {
+      "file": "town/btn_coop.webp",
+      "bytes": 3554,
+      "sha256": "694731d229d5d0885fba3bc62b2599f728647526d9926d5bdfb1741cf93a19e7"
+    },
+    {
+      "file": "town/btn_cup.webp",
+      "bytes": 3594,
+      "sha256": "194f0a7f28fa86965f2f84adc8e96260bdb84a6b51d774520c6cd8e577c43f9c"
+    },
+    {
+      "file": "town/btn_kick_bubble.webp",
+      "bytes": 4402,
+      "sha256": "8df5cc2e812ee8097cae94c1c7abae127dfa4fee4ec40cce840a24ea55afa82a"
+    },
+    {
+      "file": "town/btn_login.webp",
+      "bytes": 3488,
+      "sha256": "58b8fffee091c9d040eb8b874ab0fcb1994c661d0aaa8293760081f52591e188"
+    },
+    {
+      "file": "town/btn_mute.webp",
+      "bytes": 1694,
+      "sha256": "26fe10fa23c712ef467704018b245c3eba4e4a3aacfe81749e73aba8f732b0ce"
+    },
+    {
+      "file": "town/btn_offline.webp",
+      "bytes": 3396,
+      "sha256": "aa63040877aa7415989b14e8db6800384557896f29e5e240e0b9315cb15c3034"
+    },
+    {
+      "file": "town/btn_pass.webp",
+      "bytes": 3544,
+      "sha256": "2a8cf7ab487faec8d9f73f54128a8b0822c6437e04d4ed09651d5dc3f94a6750"
+    },
+    {
+      "file": "town/btn_place_bubble.webp",
+      "bytes": 10704,
+      "sha256": "b7732977a09d4a9e2f38f3ff75076fdb417f3328ba786b40a21cbc08a7dc6a3b"
+    },
+    {
+      "file": "town/btn_push_box.webp",
+      "bytes": 4204,
+      "sha256": "621b6f2071f89d703bb55777dcbc75ae9c1a4075d12c9b3ad169ebe70b5bbf60"
+    },
+    {
+      "file": "town/btn_quick.webp",
+      "bytes": 3238,
+      "sha256": "a827b7d63e77ed7380680f675be33271739776a962f6eddecbacc28c1a3e19bb"
+    },
+    {
+      "file": "town/btn_season.webp",
+      "bytes": 3296,
+      "sha256": "a820960a4ee02aec734352eeb2ba8707d8fa5ad16af3c9d12e7886e876a8cc4f"
+    },
+    {
+      "file": "town/btn_shop.webp",
+      "bytes": 3768,
+      "sha256": "282d5d47ac6602fcf10236f89053842d36df5f3b251d3cdc8eecc050425c63d2"
+    },
+    {
+      "file": "town/btn_switch_hero.webp",
+      "bytes": 2198,
+      "sha256": "47dc4aa9974ce715d4dc03f5268c75aa19d2a0e05945753b4c5072fab294c447"
+    },
+    {
+      "file": "town/btn_switch_skin.webp",
+      "bytes": 1934,
+      "sha256": "227c319a76f51b06175539f791c9a38e91f73532fc37ff74c94fa57dfc6aaf4e"
+    },
+    {
+      "file": "town/btn_use_needle.webp",
+      "bytes": 4822,
+      "sha256": "aee52268191313ab7fdbd5ad475a915d841dcdefe0668cad6cf46c2d88652858"
+    },
+    {
+      "file": "town/btn_workshop.webp",
+      "bytes": 3592,
+      "sha256": "581970f172dd570f885568e4aa15cb288af0cce4bcff2adcea4ec9dc154cea41"
+    },
+    {
+      "file": "town/bubble-burst.wav",
+      "bytes": 44144,
+      "sha256": "829286fb6a6ffff96ffe39cd1d8df6eb436ff1f7b1420a10c3a3fea8f416d60e"
+    },
+    {
+      "file": "town/bubble-place.wav",
+      "bytes": 22094,
+      "sha256": "7fa7c130eb53fe6e5c7949a5f3dc156484a6be4f2a7d7851e7054882dca3e002"
+    },
+    {
+      "file": "town/bubble.webp",
+      "bytes": 5852,
+      "sha256": "be59bc3a994bdd440621c3f830a9d71e4b82501ddc65dc0fe12ad2254d009559"
+    },
+    {
+      "file": "town/burst.webp",
+      "bytes": 6818,
+      "sha256": "2e90a6c999dcec7d3b7ee1bb10227c5a27ca0072caa964c34a0ab037e7fa1011"
+    },
+    {
+      "file": "town/callout_banner.webp",
+      "bytes": 9188,
+      "sha256": "6680e4c3d13429323318869a1032bf67f733e0b9c9337597537e0b369cb1971f"
+    },
+    {
+      "file": "town/capacity.webp",
+      "bytes": 4078,
+      "sha256": "5d82a144a7b509e93777c43e0a7915288d99cd6572dd2022e393a4f23a723f17"
+    },
+    {
+      "file": "town/court.webp",
+      "bytes": 63684,
+      "sha256": "273fa0fe7f0d31fce49a500577a9431ba9296bbed83d7545c917ea6d8360ae49"
+    },
+    {
+      "file": "town/crate.webp",
+      "bytes": 2882,
+      "sha256": "33c9060e23ac5c275e442a3782357f9929633d9bb7edcc167a9d07c5213ff330"
+    },
+    {
+      "file": "town/dpad_compass.webp",
+      "bytes": 19204,
+      "sha256": "02c91da94d0ebe8a383dcef223052b959de9e330b14b510ee78f73487f56d39a"
+    },
+    {
+      "file": "town/guan-yu.webp",
+      "bytes": 10944,
+      "sha256": "fd47284b95f8fbe2b20df4470919531e63d6ff887a89e430ee4929f5b2b83ee6"
+    },
+    {
+      "file": "town/guan-yue.webp",
+      "bytes": 3500,
+      "sha256": "324382b7115f872537d576746c841343aa6692b79f70ae0341189c00015c39c2"
+    },
+    {
+      "file": "town/guan-yun.webp",
+      "bytes": 3548,
+      "sha256": "36e37d1445cabd5fe1104fb9e383264efdd3ab3208a66bcce91e9c58437ca81e"
+    },
+    {
+      "file": "town/guan-yus.webp",
+      "bytes": 3642,
+      "sha256": "ef9a1f7fbc3e5547af4212354a874ae446b62408997b298e7c57d3b3e3244d38"
+    },
+    {
+      "file": "town/guan-yuw.webp",
+      "bytes": 3422,
+      "sha256": "a5803d91c5400998e972bdd4731c3fdc70026facdbe28ccf168e5266f0f5e08e"
+    },
+    {
+      "file": "town/home.webp",
+      "bytes": 243472,
+      "sha256": "8724e83a85edd5818e6da266241288e790561f6bbec4684d10dda62c107a1acf"
+    },
+    {
+      "file": "town/lin-chong.webp",
+      "bytes": 10998,
+      "sha256": "f9de89c1815df83bbeee65e048bb536613eedd11dab294322dc8a66ee9c2766e"
+    },
+    {
+      "file": "town/lin-chonge.webp",
+      "bytes": 3222,
+      "sha256": "2064ecbac010294c539e63b762fc4ec6463bd6c84f44f7c86b5bfa1ae153aa0d"
+    },
+    {
+      "file": "town/lin-chongn.webp",
+      "bytes": 3216,
+      "sha256": "83f9847f9adafc5142913cb8e9805db7aa8aecb7d91eb681bfdf0d66e6b88770"
+    },
+    {
+      "file": "town/lin-chongs.webp",
+      "bytes": 3604,
+      "sha256": "fe16f94805e3e52139f7ba315941508e6798f487e84099081f1d85e609b883a1"
+    },
+    {
+      "file": "town/lin-chongw.webp",
+      "bytes": 3448,
+      "sha256": "3b1d984965dc6fedbfeacc8f631e144f88e406a0acd32699f605e24f6ec435e5"
+    },
+    {
+      "file": "town/modal.webp",
+      "bytes": 98162,
+      "sha256": "77459173a6c0a1a4fb9566486cbc9022d88ac3837076108966014818535e0429"
+    },
+    {
+      "file": "town/needle.webp",
+      "bytes": 1774,
+      "sha256": "3482686e0b795f220eceaaa579e40c2a3ed22271657568dd299d22cbacfb184d"
+    },
+    {
+      "file": "town/power.webp",
+      "bytes": 6386,
+      "sha256": "3d1204b86538aa6eebf9eb45405fc08c2c98f49d5d645c51c2f526f1d3889062"
+    },
+    {
+      "file": "town/speed.webp",
+      "bytes": 3734,
+      "sha256": "c1a9ea0acd6d5cae87eb273fe5627db90fd10c76eeb04c08cfdf09c70cebbed7"
+    },
+    {
+      "file": "town/sun-wukong.webp",
+      "bytes": 11228,
+      "sha256": "e2e2848ca628176a5328273edf99ab8f0154b7b188b37410f99e772a0a31f54f"
+    },
+    {
+      "file": "town/sun-wukonge.webp",
+      "bytes": 3456,
+      "sha256": "1ec5d65c8ce516c330b2312b4c87ced50d38e1a841c67b1add39b54c0344dcc1"
+    },
+    {
+      "file": "town/sun-wukongn.webp",
+      "bytes": 3476,
+      "sha256": "b203c52cce3eab77c925c2eebf9d6313613734cb048e4bf8cdd14e979c69bbde"
+    },
+    {
+      "file": "town/sun-wukongs.webp",
+      "bytes": 3836,
+      "sha256": "c483f51be3c58ac9c75ea1a9c5c3c1798cbd620f80dc459f73d8a945ba78d9f9"
+    },
+    {
+      "file": "town/sun-wukongw.webp",
+      "bytes": 3434,
+      "sha256": "fd16dd80d2e26dcfc8f7b7b1dc143f82a23c0adee7028693b7ba26582b8cf52e"
+    },
+    {
+      "file": "town/top_bar.webp",
+      "bytes": 20626,
+      "sha256": "1c6cb5588b3f51d39be980213ec75935aebd7a15035d7d38cb13a077a132ec7f"
+    },
+    {
+      "file": "town/trapped.webp",
+      "bytes": 3234,
+      "sha256": "cee8a372c2da39a7e3460bede6a453b935596847dc5b915f1d4e6705f0585ce8"
+    },
+    {
+      "file": "town/ui-click.wav",
+      "bytes": 10628,
+      "sha256": "d9f82715d8747531ad81872149151579e306a1007972b0b62b4ce77ed526bde6"
+    },
+    {
+      "file": "town/wall.webp",
+      "bytes": 3012,
+      "sha256": "3ffe19c315a678839b4952206683395a424cc5e58b553e9662e89e2ab6f848cd"
+    },
+    {
+      "file": "town/zhao-yun.webp",
+      "bytes": 10576,
+      "sha256": "2c0e1d309dd5ed5b273fa3e65081f9b2eb41b3070b77bbb6e4f96440c337af1e"
+    },
+    {
+      "file": "town/zhao-yune.webp",
+      "bytes": 3228,
+      "sha256": "3d930a5102a6868db248b12849e9b245f841032881d395971b173ade71bde876"
+    },
+    {
+      "file": "town/zhao-yunn.webp",
+      "bytes": 3136,
+      "sha256": "a0543c7ac4fb81508fe0b411e5d5653f3cada90982c200c1e9039bba7d0df2ae"
+    },
+    {
+      "file": "town/zhao-yuns.webp",
+      "bytes": 3412,
+      "sha256": "c96320bd6e580891c1d02af086b842f9e90d661acf92c15bef9254245f03ce16"
+    },
+    {
+      "file": "town/zhao-yunw.webp",
+      "bytes": 3252,
+      "sha256": "9c965b9d5573dbe1c20a85827c47643e2c766938414c0bebfcd506e6e7b64d49"
+    },
+    {
+      "file": "town.js",
+      "bytes": 1150,
+      "sha256": "b17a0519e4494105713fab05beed493a342749d89b73db3a20623f5c9d19ad5b"
+    },
+    {
+      "file": "town.json",
+      "bytes": 5351,
+      "sha256": "5d913f9c6c59655718fd27c8c7bf31f986a08b0e60f0c9a471d9791511ae5eb8"
+    },
+    {
+      "file": "town.woff",
+      "bytes": 106504,
+      "sha256": "8a1ab18937492828ea9014e64140460e31303357c7c949b8c1a9bacaf771e24e"
+    },
+    {
+      "file": "view.js",
+      "bytes": 32052,
+      "sha256": "691be025c2e1d9061f17af339208206e4b006362fb6b40b4c0d9216cbe7accd6"
+    }
+  ],
+  "distribution_bytes": 4179953,
+  "limit_bytes": 4194304,
+  "under_limit": true
+}

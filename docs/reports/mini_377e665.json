@@ -1,0 +1,26 @@
+{
+  "WeChatPreview": {
+    "mode": "preview",
+    "sdk_compiled": false,
+    "limit_bytes": 4194304,
+    "sources_bytes": {
+      "main": 2723438,
+      "battle": 2408111,
+      "desert": 65716,
+      "pig": 64239,
+      "exploration": 2718364
+    }
+  },
+  "DouyinPreview": {
+    "mode": "preview",
+    "sdk_compiled": false,
+    "limit_bytes": 4194304,
+    "sources_bytes": {
+      "main": 2723438,
+      "battle": 2408111,
+      "desert": 65716,
+      "pig": 64239,
+      "exploration": 2718364
+    }
+  }
+}
