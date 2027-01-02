@@ -6,7 +6,7 @@
 
 > [四人 2v2 与好友开黑](docs/FRIEND_ROOMS.md) 支持换搭档、飞针救援、双葫开阵与原班再战。运行 `python tools/run_party_test.py --four` 复现四个独立浏览器客户端从进房到连打两局的实战。运行 `python tools/run_party_test.py --web-port 28752 --minutes 30`，分别从两个本机入口建房和加入。
 
-> **当前为本地联调版。** WebGL 主城可直接开局。[冷启动实测](docs/reports/webgl_cold_377e665.json) 78 个文件共 4,179,953 B（3.99 MiB）。沙海、小猪村和探险秘境按需下载。[完整大厅](docs/reports/webgl_full_1febbef.json) 独立发行目录 18.74 MiB，首次完整演武另需确认 19.16 MiB。微信、抖音预览工程各自的主包均为 2.60 MiB。三风格、竖屏和真实渠道仍待验收。[交付状态与复测](docs/DELIVERY_STATUS.md) · [画面对照与评分](docs/VISUAL_SCORECARD.md) · [平衡数据](docs/BALANCE_SIM.md) · [渠道与部署](deploy/README.md)
+> **当前为本地联调版。** WebGL 主城可直接开局。[冷启动实测](docs/reports/webgl_cold_5bdf872.json) 78 个文件共 4,183,997 B（3.99 MiB）。沙海、小猪村和探险秘境按需下载。[完整大厅](docs/reports/webgl_full_1febbef.json) 独立发行目录 18.74 MiB，首次完整演武另需确认 19.16 MiB。微信、抖音预览工程各自的主包均为 2.60 MiB。三风格、竖屏和真实渠道仍待验收。[交付状态与复测](docs/DELIVERY_STATUS.md) · [画面对照与评分](docs/VISUAL_SCORECARD.md) · [平衡数据](docs/BALANCE_SIM.md) · [渠道与部署](deploy/README.md)
 
 ## 仓库与 Submodule 结构（统一归属美术对应账号 `luyuan-cpp`）
 
@@ -48,7 +48,7 @@ python ./tools/e2e_fullstack_test.py
 
 已有网页包但缺少分包时，用构建时同一版美术和脚本依次执行 `python tools/build_theme_packs.py`、`python tools/build_full.py`、`python tools/verify_full.py`，核对发布清单中的摘要路径。WebGL 默认使用同源 `/cdn/themes/`，Editor 和桌面默认使用本机 28749 端口。独立资源域使用 `-CityCdnBase` 指定允许对应来源的 HTTPS 分包目录。切换清单或域名后重建两个版本。
 
-先安装 Unity WebGL 模块、Python 3.11+ 和 Node.js 22+（含 npm），运行 `python -m pip install fonttools==4.69.1`。`pwsh -NoProfile -File tools/build_client.ps1 -Target WebGL` 按锁文件在 `.local` 安装 sharp 并构建两种版本。`-Target WebTown` 只构建主城，`-Target WebGLFull` 只构建完整大厅。首包超过 4 MiB 会在替换本机副本前失败。`python tools/verify_webgl.py` 单独核对当前首包。`-Target CaptureUI` 可为完整版生成独立副本及对照页面，另需 Pillow 和 NumPy。
+先安装 Unity WebGL 模块、Python 3.11+ 和 Node.js 22+（含 npm），运行 `python -m pip install fonttools==4.69.1 Brotli==1.2.1`。`pwsh -NoProfile -File tools/build_client.ps1 -Target WebGL` 按锁文件在 `.local` 安装 sharp 并构建两种版本。`-Target WebTown` 只构建主城，`-Target WebGLFull` 只构建完整大厅。首包超过 4 MiB 会在替换本机副本前失败。`python tools/verify_webgl.py` 单独核对当前首包。`-Target CaptureUI` 可为完整版生成独立副本及对照页面，另需 Pillow 和 NumPy。
 
 运行 `python tools/build_minigames.py` 生成[微信和抖音预览工程](deploy/README.md)。本机双服启动后执行 `node tools/test_mini_runtime.cjs --live` 验证两个沙箱入口。真实登录仍需渠道配置与真机验收。
 

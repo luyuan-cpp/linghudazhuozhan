@@ -4,7 +4,7 @@
 
 > [四人组队与双人回归](docs/FRIEND_ROOMS.md) 覆盖六位码和链接、换搭档、断线恢复、飞针、合体与原班再战。参见[三种四人组合连打实测](docs/reports/squad_rematch.json) 和 [5,000 局仿真](docs/SQUAD_BALANCE.md)。
 
-> [主城冷启动](docs/reports/webgl_cold_377e665.json) 实测 4,179,953 B。[完整大厅](docs/reports/webgl_full_1febbef.json) 单独发行目录 19,648,177 B。微信与抖音[小游戏预览主包](docs/reports/mini_377e665.json) 各 2,723,438 B，未做渠道编译。现有四张横屏稿，竖屏与另外两套主题尚未定稿。平台服基于上游快照独立建仓，按基线差异选取修复，不直接合并无共同祖先的分支。
+> [主城冷启动](docs/reports/webgl_cold_5bdf872.json) 实测 4,183,997 B。[完整大厅](docs/reports/webgl_full_1febbef.json) 单独发行目录 19,648,177 B。微信与抖音[小游戏预览主包](docs/reports/mini_5bdf872.json) 各 2,730,092 B，未做渠道编译。现有四张横屏稿，竖屏与另外两套主题尚未定稿。平台服基于上游快照独立建仓，按基线差异选取修复，不直接合并无共同祖先的分支。
 
 ## 1. 仓库矩阵与远端核验 Commit SHA
 
@@ -13,8 +13,8 @@
 | 主控仓 | `https://github.com/luyuan-cpp/linghudazhuozhan` | Public | `main` | 随本次主控仓提交更新 |
 | 美术子模块 (`art/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-art` | **Private (LFS)** | `main` | `e115459ce6060928ff21856f594eabe3ab1e3454` |
 | Unity 客户端 (`client/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-client` | Public | `main` | `1febbef45d411db0763e8719c00f51dd3e3c9fb7` |
-| 平台服 (`server-platform/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-platform` | Public | `main` | `f9412bfe95063880de16ff3989214e992c2dbebb` |
-| 独立战斗服 (`server-battle/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-battle` | Public | `main` | `f44c23e30115be4aa259a99bc749405dcca816b5` |
+| 平台服 (`server-platform/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-platform` | Public | `main` | `bf248af33b45509901b676aa4cf8b99e8b22d185` |
+| 独立战斗服 (`server-battle/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-battle` | Public | `main` | `2af77f31d1a0cc1eb2b8d87ed2a91d3f54b50f99` |
 
 - **美术源私库基线**：`luyuan-cpp/qqtang-daoist-art-backup` 提交 `d48dead250316a4634682859f579f304601e0596`（全量 377 张地图 721 条路径成品齐备，末批补齐 8 条原生图形路径 / 49 帧位，原仓 113/113 测试通过）。
 - **平台服上游基线**：`luyuan-cpp/xuanming-server-mmo` `main` 提交 `921f7e89ce37e5382bf6974b1b87fd76a054f088`（零修改任何上游原有文件）。
@@ -59,7 +59,7 @@ python ./tools/verify_theme_delivery.py
 python ./tools/e2e_fullstack_test.py
 
 # 5) Unity 7000.0.0b2 + WebGL 模块，另需 Node.js 22+ 和 npm。
-python -m pip install fonttools==4.69.1
+python -m pip install fonttools==4.69.1 Brotli==1.2.1
 pwsh -NoProfile -File tools/build_client.ps1 -Target WebGL
 python tools/verify_webgl.py
 python tools/verify_full.py
