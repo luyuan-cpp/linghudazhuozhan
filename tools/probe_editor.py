@@ -17,9 +17,9 @@ MINE = (1120, 450)
 BRUSH, UNDO, LIMIT, DONE = (1530, 875), (1530, 1014), (1760, 1014), (1755, 855)
 
 
-def cell(x, y, unity=False):
-    if unity:
-        tile = 1080 / 17.96
+def cell(x, y, unity_height=None):
+    if unity_height:
+        tile = unity_height / 17.96
         return (960+(x-7)*tile, 540+(y-6+1.05)*tile)
     return (960+(x-7)*61.4, 562+(y-6)*61.4)
 
@@ -184,17 +184,24 @@ def unity_editor(p):
     p.shot("12-unity-workshop")
     assert action(p, "workshop/mine", EXTRA)["puzzles"] == []
     tap(CONFIRM)
-    tap(cell(3, 1, True))
-    tap(cell(1, 3, True))
-    tap(BRUSH)
-    tap(cell(6, 6, True))
-    tap(cell(7, 7, True))
-    tap(UNDO)
-    tap(LIMIT)
+    # The canvas can be 16:10. The camera fits the full height, while
+    # the action cluster is anchored to the lower edge of the safe area.
+    height = p.canvas["height"] * 1920 / p.canvas["width"]
+
+    def bottom(point):
+        tap((point[0], point[1] + (height - 1080)/2))
+
+    tap(cell(3, 1, height))
+    tap(cell(1, 3, height))
+    bottom(BRUSH)
+    tap(cell(6, 6, height))
+    tap(cell(7, 7, height))
+    bottom(UNDO)
+    bottom(LIMIT)
     p.shot("13-unity-grid")
     tap(DONE)
     saved = action(p, "workshop/save", ALT)["puzzle"]
-    assert coords(saved["crates"]) == [(1, 3), (3, 1)] and coords(saved["walls"]) == [(6, 6)]
+    assert coords(saved["crates"]) == [(1, 3), (3, 1)] and coords(saved["walls"]) == [(6, 6)], (saved["crates"], saved["walls"])
     assert saved["bubble_limit"] == 4 and saved["status"] == "draft"
     p.shot("14-unity-draft")
     ticket = action(p, "workshop/play", CONFIRM)
