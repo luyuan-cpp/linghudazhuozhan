@@ -59,6 +59,45 @@ def solo(p, code):
     return [(b["grid_x"], b["grid_y"]) for b in s["crates"]]
 
 
+def solve(p):
+    """First board has two cross shots. Escape the first hit with the free needle."""
+    def me():
+        return p.latest["players"][0]
+
+    def step(axis, target):
+        forward, back = ("d", "a") if axis == "x" else ("s", "w")
+        for _ in range(4):
+            start = int(me()[axis])
+            if start == target:
+                return
+            key = forward if start < target else back
+            p.page.keyboard.down(key)
+            try:
+                wait(p, lambda: int(me()[axis]) >= target if start < target else int(me()[axis]) <= target,
+                     "moving to " + axis, 4)
+            finally:
+                p.page.keyboard.up(key)
+            p.page.wait_for_timeout(260)
+        assert int(me()[axis]) == target, (axis, me()["x"], me()["y"])
+
+    p.page.bring_to_front()
+    step("x", 2)
+    step("y", 3)
+    p.tap((1755, 855))
+    wait(p, lambda: me()["state"] == "trapped", "first cross")
+    assert len(p.latest["crates"]) == 2
+    p.page.wait_for_timeout(650)
+    p.page.keyboard.press("l")
+    wait(p, lambda: me()["state"] == "alive" and me()["needles"] == 0, "self rescue")
+    step("x", 3)
+    p.tap((1755, 855))
+    wait(p, lambda: settled(p), "clear")
+    assert p.latest["winner_team"] == 1 and p.latest["bubbles_remaining"] == 2
+    assert not p.latest["crates"]
+    p.page.wait_for_timeout(200)
+    p.shot("12-cleared")
+
+
 def test(browser, url):
     h, friend = Peer(browser), Peer(browser)
     for p in (h, friend):
@@ -164,16 +203,17 @@ def test(browser, url):
         assert h.latest[key] == other.latest[key]
     assert h.latest["puzzle_id"] == puzzle["puzzle_id"] and len(h.latest["crates"]) == 4
     h.shot("10-board")
-    for p in (h, other):
-        p.tap((1755, 855))
-    wait(h, lambda: settled(h) and settled(other), "puzzle results")
-    assert all(p.latest["bubbles_remaining"] == 3 and len(p.latest["crates"]) == 2 for p in (h, other))
+    h.tap((1755, 855))
+    solve(other)
+    wait(h, lambda: settled(h), "failed puzzle result")
+    assert not h.latest["winner_team"] and h.latest["bubbles_remaining"] == 3 and len(h.latest["crates"]) == 2
     h.shot("11-puzzle-result")
     assert all(not p.errors and "resign" not in p.actions for p in peers)
     print("PUZZLE_SAME_BOARD_OK", puzzle["puzzle_id"], flush=True)
     report = dict(unity_guest=MIXED, solo_crates=len(board), persona=preset["persona"], seconds=preset["seconds"],
                   solo_rooms=2, duo=duo, puzzle_id=puzzle["puzzle_id"], bubble_limit=puzzle["bubble_limit"],
-                  puzzle_rooms=2, crates_left=len(h.latest["crates"]), frames=[p.frames for p in peers])
+                  puzzle_rooms=2, failed_crates_left=len(h.latest["crates"]), cleared_in=2,
+                  clear_tick=other.latest["tick"], frames=[p.frames for p in peers])
     (OUT/"result.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 
 
