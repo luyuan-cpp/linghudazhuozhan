@@ -98,6 +98,62 @@ def solve(p):
     p.shot("12-cleared")
 
 
+def create_in_unity(p, puzzle):
+    """Start another game from the full Unity settlement, using the in-game editor."""
+    old = p.latest["room_id"]
+    p.tap((960, 875))
+    p.page.wait_for_timeout(900)
+    p.tap((1660, 896))
+    p.page.wait_for_timeout(300)
+    p.shot("13-unity-workshop")
+    p.tap(ALT)
+    for _ in range(7):
+        p.page.wait_for_timeout(200)
+        p.tap(CONFIRM)
+    p.page.wait_for_timeout(300)
+    p.shot("14-unity-edit")
+    saved = action(p, "workshop/challenges", CONFIRM)["challenge"]
+    assert saved["title"] == "青竹奇阵" and saved["persona"] == "trickster"
+    assert saved["affix"] == "chain_fire" and saved["seconds"] == 60
+    p.page.wait_for_timeout(350)
+    p.shot("15-unity-code")
+    p.tap(CONFIRM)
+    start(p, old)
+    assert p.latest["challenge_code"] == saved["code"] and p.latest["affix"] == saved["affix"]
+    assert len(p.latest["players"]) == 2 and p.latest["players"][1]["persona"] == saved["persona"]
+    p.page.wait_for_timeout(350)
+    p.tap((1755, 855))
+    wait(p, lambda: settled(p), "unity solo result")
+    p.page.wait_for_timeout(500)
+    p.shot("16-unity-solo")
+    print("UNITY_TEMPLATE_OK", p.latest["tick"], flush=True)
+
+    old = p.latest["room_id"]
+    p.tap((960, 875))
+    p.page.wait_for_timeout(900)
+    p.tap((1660, 896))
+    p.page.wait_for_timeout(300)
+    items = action(p, "workshop/challenges", CONFIRM)["challenges"]
+    assert items[0] == saved and items[1] == puzzle
+    p.page.wait_for_timeout(400)
+    p.tap(ALT)
+    p.page.wait_for_timeout(300)
+    p.tap(CONFIRM)
+    p.page.wait_for_timeout(300)
+    p.shot("17-unity-puzzle")
+    action(p, "workshop/play", CONFIRM)
+    start(p, old)
+    assert p.latest["puzzle_id"] == puzzle["puzzle_id"] and p.latest["bubbles_remaining"] == 4
+    assert len(p.latest["crates"]) == 4
+    p.page.wait_for_timeout(400)
+    p.tap((1755, 855))
+    wait(p, lambda: settled(p), "unity puzzle result")
+    assert p.latest["bubbles_remaining"] == 3 and len(p.latest["crates"]) == 2
+    p.page.wait_for_timeout(500)
+    p.shot("18-unity-puzzle-result")
+    print("UNITY_PUZZLE_OK", p.latest["tick"], flush=True)
+
+
 def test(browser, url):
     h, friend = Peer(browser), Peer(browser)
     for p in (h, friend):
@@ -208,12 +264,17 @@ def test(browser, url):
     wait(h, lambda: settled(h), "failed puzzle result")
     assert not h.latest["winner_team"] and h.latest["bubbles_remaining"] == 3 and len(h.latest["crates"]) == 2
     h.shot("11-puzzle-result")
+    if MIXED:
+        create_in_unity(guest, puzzle)
     assert all(not p.errors and "resign" not in p.actions for p in peers)
     print("PUZZLE_SAME_BOARD_OK", puzzle["puzzle_id"], flush=True)
     report = dict(unity_guest=MIXED, solo_crates=len(board), persona=preset["persona"], seconds=preset["seconds"],
                   solo_rooms=2, duo=duo, puzzle_id=puzzle["puzzle_id"], bubble_limit=puzzle["bubble_limit"],
                   puzzle_rooms=2, failed_crates_left=len(h.latest["crates"]), cleared_in=2,
                   clear_tick=other.latest["tick"], frames=[p.frames for p in peers])
+    if MIXED:
+        report["unity_created_and_played"] = True
+        report["unity_played_puzzle"] = True
     (OUT/"result.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 
 
