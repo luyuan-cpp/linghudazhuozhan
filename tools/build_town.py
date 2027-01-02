@@ -48,7 +48,7 @@ def run(args):
 def encoder():
     TOOLCHAIN.mkdir(exist_ok=True)
     manifests = ("package.json", "package-lock.json")
-    current = (TOOLCHAIN / "node_modules/sharp/package.json").exists()
+    current = all((TOOLCHAIN / "node_modules" / lib / "package.json").exists() for lib in ("sharp", "terser"))
     for name in manifests:
         lock = ROOT / "tools/web" / name
         local = TOOLCHAIN / name
@@ -60,6 +60,12 @@ def encoder():
              "--no-audit", "--no-fund", "--ignore-scripts", "--include=optional"])
 
 
+def package_script(source, target):
+    # Keep source modules readable and shrink only the published WebGL copy.
+    run(["node", str(TOOLCHAIN / "node_modules/terser/bin/terser"), str(source),
+         "--module", "--compress", "--mangle", "--output", str(target)])
+
+
 def assemble(dest):
     for file, target in INPUTS.items():
         if (CLIENT / file).read_bytes() != (PROJECT / target / Path(file).name).read_bytes():
@@ -68,7 +74,10 @@ def assemble(dest):
     shutil.copytree(PROJECT / "Town/Build", dest / "Build")
     entries = ["index.html", "town.js", "view.js", "cities.js", "online.js"]
     for name in entries:
-        shutil.copy2(SRC / name, dest / name)
+        if name.endswith(".js"):
+            package_script(SRC / name, dest / name)
+        else:
+            shutil.copy2(SRC / name, dest / name)
     run(["node", str(SRC / "encode.cjs"), str(ROOT / "art/runtime"), str(dest),
          str(TOOLCHAIN), str(ROOT / "cdn-dist/themes")])
     chars = "".join((dest / name).read_text(encoding="utf-8") for name in [*entries, "town.json"])
