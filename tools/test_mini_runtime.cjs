@@ -248,6 +248,31 @@ async function squad() {
   assert.equal(new Set(peers.map(p=>p.latest.tick)).size,1);
   assert(peers.every(p=>has(p,me(p.latest,p).team_id===1?'胜利':'再接再厉')));
   console.log('MINI_SQUAD_OK 2 wx + 2 tt, partner swap, rescue, combo, team 1 won at tick',host.latest.tick);
+  const prior = host.latest.room_id;
+  for(const p of peers) {
+    assert(has(p,'原班再战'));
+    p.messages.length=0;
+    yes(p);
+  }
+  await until(()=>has(host,'开战') && peers.every(p=>p.messages.some(t=>String(t).includes('第 2 局'))),'rematch ready');
+  yes(host);
+  await until(()=>all(s=>s.room_id!==prior && s.players.length===4 &&
+    s.players.every(m=>m.connected&&!m.is_bot)), 'rejoined with fresh tickets');
+  assert.equal(new Set(peers.map(p=>p.latest.room_id)).size,1);
+  for(const p of peers) {
+    assert.deepEqual(peers.map(x=>me(p.latest,x).team_id),[1,2,2,1]);
+    assert(p.latest.players.every(m=>m.needles===1 && !m.rescues && !m.combo_used && !m.shield_ticks));
+  }
+  host.tap(1755,855);
+  ally.tap(1755,855);
+  await until(()=>all(s=>s.phase==='finished'&&s.winner_team===2),'second settlement');
+  assert.equal(new Set(peers.map(p=>p.latest.tick)).size,1);
+  for(const p of peers) {
+    assert.deepEqual(p.packages,['battle']);
+    assert(p.messages.some(t=>String(t).includes('青队 1 比 1 朱队')));
+    assert(!p.commands.includes('resign'));
+  }
+  console.log('MINI_REMATCH_OK 2 wx + 2 tt, no redownload, tied 1-1 at tick',host.latest.tick);
   delete global.wx;delete global.tt;
 }
 (async()=>{
