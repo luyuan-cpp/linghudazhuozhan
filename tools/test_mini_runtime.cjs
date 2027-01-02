@@ -64,6 +64,13 @@ async function auth(platform) {
       assert(!connected);
     }
   }
+  const waiting=channel({...sdk,request(p) {
+    if(p.url.endsWith('/login')) return sdk.request(p);
+    p.success({statusCode:202,data:{ok:true,pending:p.data.pending}});
+  }},cfg);
+  assert((await waiting.api('rooms/rematch',{pending:true})).pending);
+  await assert.rejects(()=>waiting.api('rooms/start',{pending:true}));
+  await assert.rejects(()=>waiting.api('rooms/rematch',{pending:false}));
   console.log('MOCK_CHANNEL_OK',platform);
 }
 
@@ -159,7 +166,7 @@ async function pair() {
   const host=await boot('WeChatPreview','wx');
   const yes=p=>p.tap(1390,855),alt=p=>p.tap(1060,855);
   const has=(p,text)=>p.messages.includes(text);
-  host.tap(1650,650);yes(host);yes(host);
+  host.tap(1650,650);yes(host);alt(host);yes(host); // desert friend room
   assert.deepEqual(host.packages,[]);
   yes(host);
   await until(()=>has(host,'等好友准备'),'wait for friends');
@@ -178,7 +185,7 @@ async function pair() {
   assert(!guest.calls.includes('join'));
   yes(guest);
   await until(()=>has(guest,'准备'),'guest joined');
-  assert.deepEqual(guest.packages,['battle']);
+  assert.deepEqual(guest.packages,['battle','desert']);
   yes(guest);
   await until(()=>has(host,'开战'),'host ready');
   yes(host);
@@ -187,7 +194,7 @@ async function pair() {
   assert.equal(guest.latest.players.filter(p=>!p.is_bot).length,2);
   assert(guest.calls.includes('reconnect'));
   for(const p of [host,guest]) {
-    assert.deepEqual(p.packages,['battle']);
+    assert.deepEqual(p.packages,['battle','desert']);
     assert(!p.calls.includes('complete')||p.storage.size>0);
     assert(p.calls.includes('start')===(p===host));
   }
@@ -201,6 +208,24 @@ async function pair() {
   await until(()=>host.latest.phase==='finished' && guest.latest.phase==='finished','paired settlement');
   assert(has(host,'再接再厉') && has(guest,'胜利'));
   console.log('MINI_FRIENDS_OK wx + tt, cold/warm invite, consent, ready, private tickets, bubble, both results');
+  const first=host.latest.room_id;
+  for (const p of [host, guest]) {
+    assert(has(p,'原班再战'));
+    p.messages.length=0;yes(p);
+  }
+  await until(()=>has(host,'开战') && has(guest,'取消准备'),'desert rematch ready');
+  yes(host);
+  await until(()=>host.latest.room_id!==first && guest.latest.room_id===host.latest.room_id &&
+    guest.latest.players.every(m=>m.connected),'desert rejoin');
+  guest.tap(1755,855);
+  await until(()=>host.latest.phase==='finished' && guest.latest.phase==='finished','second paired settlement');
+  for (const p of [host,guest]) {
+    assert.equal(p.latest.winner_team,1);
+    assert(p.messages.some(s=>String(s).includes('青队 1 比 1 朱队')));
+    assert.deepEqual(p.packages,['battle','desert']);
+    assert.equal(p.calls.filter(route=>route==='join'||route==='create').length,1);
+  }
+  console.log('MINI_PAIR_REMATCH_OK wx + tt, desert loaded once, tied 1-1');
   delete global.wx;delete global.tt;
 }
 async function squad() {
