@@ -19,6 +19,9 @@ class Peer:
         self.page.set_default_timeout(20000)
         self.latest, self.frames, self.errors, self.actions = {}, 0, [], []
         self.page.on("pageerror", lambda exc: self.errors.append(str(exc)[:140]))
+        self.archives = []
+        self.page.on("request", lambda req: self.archives.append(req.resource_type)
+                     if req.url.split("?")[0].endswith(".zip") else None)
         self.page.on("websocket", self.on_socket)
 
     def on_socket(self, socket):
@@ -182,7 +185,61 @@ def play(peers, url, drop):
         peer.shot(f"04-result-{i+1}")
     # TestLiveParty independently checks that the signed settlement was processed.
     data = dict(full_unity_guest=MIXED, tick=host.latest["tick"], winner=1, teams=[1, 2, 2, 1], rescues=1, reconnected=True,
-                frames=[p.frames for p in peers], actions=[p.actions for p in peers])
+                frames=[p.frames for p in peers], actions=[list(p.actions) for p in peers])
+    downloads = [len(p.archives) for p in peers]
+    # A guest may vote first. No duplicate join via the public code, no automatic host vote.
+    new = peers[1].room("rematch", CONFIRM)
+    assert new["room_id"] != room["room_id"] and not new.get("room_code")
+    assert new["round"] == 2 and new["jade_wins"] == 1 and not new.get("red_wins")
+    assert new["map_id"] == room["map_id"] and new["host_user_id"] == host.uid
+    assert [m["ready"] for m in new["members"]] == [False, True, False, False]
+    assert not peers[1].room("ready", CONFIRM)["members"][1]["ready"]
+    assert peers[1].room("ready", CONFIRM)["members"][1]["ready"]
+    for p in (host, peers[2], ally):
+        confirmed = p.room("rematch", (1290, 855) if isinstance(p, UnityGuest) else CONFIRM)
+        assert confirmed["room_id"] == new["room_id"]
+        assert [m["user_id"] for m in confirmed["members"]] == [q.uid for q in peers]
+    host.wait_room(lambda r: all(m["ready"] for m in r["members"]))
+    host.shot("05-rematch")
+    if MIXED:
+        ally.shot("05-unity")
+    host.tap(CONFIRM)
+    wait_for("ROUND_TWO", lambda p: p.latest.get("room_id") == new["room_id"] and
+             len(p.latest["players"]) == 4 and all(m["connected"] and not m["is_bot"] for m in p.latest["players"]))
+    for p in peers:
+        assert [p.player(q.uid)["team_id"] for q in peers] == data["teams"]
+        assert all(m["needles"] == 1 and m["rescues"] == 0 and not m.get("combo_used") and
+                   not m.get("shield_ticks") for m in p.latest["players"])
+    host.tap((1755, 855))
+    wait_for("SECOND_TRAP", lambda p: p.player(host.uid)["state"] == "trapped")
+    ally.skill("r")
+    wait_for("SECOND_RESCUE", lambda p: p.player(host.uid)["state"] == "alive" and
+             p.player(ally.uid)["rescues"] == 1 and p.player(ally.uid)["needles"] == 0)
+    host.page.keyboard.press("t")
+    wait_for("SECOND_CALL", lambda p: p.player(host.uid).get("combo_ticks", 0) > 0)
+    ally.skill("t")
+    wait_for("SECOND_CAST", lambda p: all(p.player(q.uid).get("shield_ticks", 0) > 0 for q in (host, ally)))
+    wait_for("SHIELDS_EXPIRED", lambda p: all(not p.player(q.uid).get("shield_ticks") for q in (host, ally)))
+    host.tap((1755, 855))
+    ally.tap((1755, 855))
+    wait_for("SECOND_BOTH_TRAPPED", lambda p: all(p.player(q.uid)["state"] == "trapped" for q in (host, ally)))
+    wait_for("SECOND_FINISHED", lambda p: p.latest.get("phase") == "finished")
+    assert len({p.latest["tick"] for p in peers}) == 1
+    for i, p in enumerate(peers):
+        assert p.latest["winner_team"] == 2 and all(p.player(q.uid)["state"] == "dead" for q in (host, ally))
+        assert p.player(host.uid)["combo_used"] and p.player(ally.uid)["combo_used"]
+        assert not p.errors and "resign" not in p.actions
+        p.shot(f"06-result-{i+1}")
+    assert downloads == [len(p.archives) for p in peers]
+    third = host.room("rematch", CONFIRM)
+    assert third["round"] == 3 and third["jade_wins"] == third["red_wins"] == 1
+    host.shot("07-score")
+    with host.page.expect_response(lambda r: r.url.endswith("/rooms/status") and r.status == 404):
+        peers[1].tap((1050, 855))
+    data["rematch"] = dict(tick=host.latest["tick"], winner=2, score=[1, 1], rescues=1, combo=True,
+                           frames=[p.frames-f for p, f in zip(peers, data["frames"])],
+                           actions=[p.actions[len(a):] for p, a in zip(peers, data["actions"])],
+                           first_zip_requests=downloads, additional_zip_requests=0, third_round_declined=True)
     (OUT / "match.json").write_text(json.dumps(data, indent=2), encoding="utf8")
     print("FOUR_WEBGL_OK", data, flush=True)
 

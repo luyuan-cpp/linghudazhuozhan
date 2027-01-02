@@ -83,7 +83,7 @@ def run(mini, web_port, minutes, four=False, unity_guest=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--unity-guest", action="store_true", help="Run 2v2 with a full Unity WebGL guest and three town clients")
-    parser.add_argument("--four", action="store_true", help="Play one 2v2 match in four isolated WebGL clients")
+    parser.add_argument("--four", action="store_true", help="Play two consecutive 2v2 matches in four isolated WebGL clients")
     parser.add_argument("--mini", action="store_true", help="Also drive both generated mini game previews")
     parser.add_argument("--web-port", type=int, help="Serve built WebGL during a timed manual test")
     parser.add_argument("--minutes", type=int, default=15)
