@@ -6,7 +6,7 @@
 
 > [四人 2v2 与好友开黑](docs/FRIEND_ROOMS.md) 支持换搭档、飞针救援、双葫开阵与原班再战。运行 `python tools/run_party_test.py --four` 复现四个独立浏览器客户端从进房到连打两局的实战。运行 `python tools/run_party_test.py --web-port 28752 --minutes 30`，分别从两个本机入口建房和加入。
 
-> **当前为本地联调版。** WebGL 主城可直接开局。[冷启动实测](docs/reports/webgl_cold_377e665.json) 78 个文件共 4,179,953 B（3.99 MiB）。沙海、小猪村和探险秘境按需下载。[完整大厅](docs/reports/webgl_full_6be8990.json) 独立发行目录 18.74 MiB，首次完整演武另需确认 19.16 MiB。微信、抖音预览工程各自的主包均为 2.60 MiB。三风格、竖屏和真实渠道仍待验收。[交付状态与复测](docs/DELIVERY_STATUS.md) · [画面对照与评分](docs/VISUAL_SCORECARD.md) · [平衡数据](docs/BALANCE_SIM.md) · [渠道与部署](deploy/README.md)
+> **当前为本地联调版。** WebGL 主城可直接开局。[冷启动实测](docs/reports/webgl_cold_377e665.json) 78 个文件共 4,179,953 B（3.99 MiB）。沙海、小猪村和探险秘境按需下载。[完整大厅](docs/reports/webgl_full_1febbef.json) 独立发行目录 18.74 MiB，首次完整演武另需确认 19.16 MiB。微信、抖音预览工程各自的主包均为 2.60 MiB。三风格、竖屏和真实渠道仍待验收。[交付状态与复测](docs/DELIVERY_STATUS.md) · [画面对照与评分](docs/VISUAL_SCORECARD.md) · [平衡数据](docs/BALANCE_SIM.md) · [渠道与部署](deploy/README.md)
 
 ## 仓库与 Submodule 结构（统一归属美术对应账号 `luyuan-cpp`）
 

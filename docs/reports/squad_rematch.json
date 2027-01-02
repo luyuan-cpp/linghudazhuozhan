@@ -1,0 +1,220 @@
+{
+  "platform": "f9412bfe9",
+  "battle": "f44c23e",
+  "town_mini": "377e665",
+  "unity": "1febbef",
+  "environment": "loopback sandbox / 20 Hz / scripted player input",
+  "webgl": {
+    "full_unity_guest": false,
+    "tick": 236,
+    "winner": 1,
+    "teams": [
+      1,
+      2,
+      2,
+      1
+    ],
+    "rescues": 1,
+    "reconnected": true,
+    "frames": [
+      119,
+      119,
+      112,
+      111
+    ],
+    "actions": [
+      [
+        "stop",
+        "move",
+        "place_bubble",
+        "stop",
+        "combo"
+      ],
+      [
+        "stop",
+        "place_bubble"
+      ],
+      [
+        "stop",
+        "place_bubble"
+      ],
+      [
+        "stop",
+        "stop",
+        "rescue",
+        "combo"
+      ]
+    ],
+    "rematch": {
+      "tick": 238,
+      "winner": 2,
+      "score": [
+        1,
+        1
+      ],
+      "rescues": 1,
+      "combo": true,
+      "frames": [
+        120,
+        112,
+        118,
+        112
+      ],
+      "actions": [
+        [
+          "stop",
+          "place_bubble",
+          "combo",
+          "place_bubble"
+        ],
+        [
+          "stop"
+        ],
+        [
+          "stop"
+        ],
+        [
+          "stop",
+          "rescue",
+          "combo",
+          "place_bubble"
+        ]
+      ],
+      "first_zip_requests": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "additional_zip_requests": 0,
+      "third_round_declined": true
+    }
+  },
+  "mixed": {
+    "full_unity_guest": true,
+    "tick": 248,
+    "winner": 1,
+    "teams": [
+      1,
+      2,
+      2,
+      1
+    ],
+    "rescues": 1,
+    "reconnected": true,
+    "frames": [
+      125,
+      125,
+      117,
+      115
+    ],
+    "actions": [
+      [
+        "stop",
+        "move",
+        "place_bubble",
+        "stop",
+        "combo"
+      ],
+      [
+        "stop",
+        "place_bubble"
+      ],
+      [
+        "stop",
+        "place_bubble"
+      ],
+      [
+        "rescue",
+        "combo"
+      ]
+    ],
+    "rematch": {
+      "tick": 251,
+      "winner": 2,
+      "score": [
+        1,
+        1
+      ],
+      "rescues": 1,
+      "combo": true,
+      "frames": [
+        127,
+        122,
+        119,
+        122
+      ],
+      "actions": [
+        [
+          "stop",
+          "place_bubble",
+          "combo",
+          "place_bubble"
+        ],
+        [
+          "stop"
+        ],
+        [
+          "stop"
+        ],
+        [
+          "rescue",
+          "combo",
+          "place_bubble"
+        ]
+      ],
+      "first_zip_requests": [
+        0,
+        0,
+        0,
+        5
+      ],
+      "additional_zip_requests": 0,
+      "third_round_declined": true
+    }
+  },
+  "mini": {
+    "sdk": "stand-ins with real Go services",
+    "four_players": [
+      "wx",
+      "tt",
+      "wx",
+      "tt"
+    ],
+    "map": "spring_town_01",
+    "winners": [
+      1,
+      2
+    ],
+    "ticks": [
+      186,
+      141
+    ],
+    "score": [
+      1,
+      1
+    ],
+    "packages_per_client": [
+      "battle"
+    ],
+    "pair": {
+      "players": [
+        "wx",
+        "tt"
+      ],
+      "map": "desert",
+      "winners": [
+        2,
+        1
+      ],
+      "score": [
+        1,
+        1
+      ],
+      "packages_per_client": [
+        "battle",
+        "desert"
+      ]
+    }
+  }
+}

@@ -1,10 +1,10 @@
 # 《灵葫大作战》全栈交付与换电脑无缝接续清单 (`HANDOFF_PROGRESS.md`)
 
-> 先看 [本轮实测与未通过项](docs/DELIVERY_STATUS.md) 和 [七个状态的像素评分卡](docs/VISUAL_SCORECARD.md)。下表为 2026-12-31 核验版本。第 2 节是 2026-12-10 的历史记录，旧结论不用于本轮签收。
+> 先看 [本轮实测与未通过项](docs/DELIVERY_STATUS.md) 和 [七个状态的像素评分卡](docs/VISUAL_SCORECARD.md)。下表为 2027-01-02 核验版本。第 2 节是 2026-12-10 的历史记录，旧结论不用于本轮签收。
 
-> [四人组队与双人回归](docs/FRIEND_ROOMS.md) 覆盖六位码和链接、换搭档、断线恢复、飞针、合体与四端结算。参见[三种四人组合实测](docs/reports/squad.json) 和 [5,000 局仿真](docs/SQUAD_BALANCE.md)。
+> [四人组队与双人回归](docs/FRIEND_ROOMS.md) 覆盖六位码和链接、换搭档、断线恢复、飞针、合体与原班再战。参见[三种四人组合连打实测](docs/reports/squad_rematch.json) 和 [5,000 局仿真](docs/SQUAD_BALANCE.md)。
 
-> [主城冷启动](docs/reports/webgl_cold_377e665.json) 实测 4,179,953 B。[完整大厅](docs/reports/webgl_full_6be8990.json) 单独发行目录 19,645,179 B。微信与抖音[小游戏预览主包](docs/reports/mini_377e665.json) 各 2,723,438 B，未做渠道编译。现有四张横屏稿，竖屏与另外两套主题尚未定稿。平台服基于上游快照独立建仓，按基线差异选取修复，不直接合并无共同祖先的分支。
+> [主城冷启动](docs/reports/webgl_cold_377e665.json) 实测 4,179,953 B。[完整大厅](docs/reports/webgl_full_1febbef.json) 单独发行目录 19,648,177 B。微信与抖音[小游戏预览主包](docs/reports/mini_377e665.json) 各 2,723,438 B，未做渠道编译。现有四张横屏稿，竖屏与另外两套主题尚未定稿。平台服基于上游快照独立建仓，按基线差异选取修复，不直接合并无共同祖先的分支。
 
 ## 1. 仓库矩阵与远端核验 Commit SHA
 
@@ -12,7 +12,7 @@
 |---|---|---|---|---|
 | 主控仓 | `https://github.com/luyuan-cpp/linghudazhuozhan` | Public | `main` | 随本次主控仓提交更新 |
 | 美术子模块 (`art/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-art` | **Private (LFS)** | `main` | `e115459ce6060928ff21856f594eabe3ab1e3454` |
-| Unity 客户端 (`client/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-client` | Public | `main` | `6be8990a3979a1ef38bb54cbd1a71904cf37739b` |
+| Unity 客户端 (`client/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-client` | Public | `main` | `1febbef45d411db0763e8719c00f51dd3e3c9fb7` |
 | 平台服 (`server-platform/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-platform` | Public | `main` | `f9412bfe95063880de16ff3989214e992c2dbebb` |
 | 独立战斗服 (`server-battle/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-battle` | Public | `main` | `f44c23e30115be4aa259a99bc749405dcca816b5` |
 
