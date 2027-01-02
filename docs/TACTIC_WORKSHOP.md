@@ -31,6 +31,7 @@
 - 完整 Unity 客户端从结算返回主城，创建「青竹奇阵」并开单挑，随后再从列表启动首关。网页版同一残局中，一端原地放泡后受困失败，另一端用金针自救，两泡清四箱。操作均通过界面和键盘完成。
 - 微信和抖音预览工程分别作为出题方和挑战方，模拟渠道接口，连接本机双服。90 秒抢中模板和限泡残局布局一致，战斗分包每端只拉一次。
 - 四个独立网页客户端复测原班再战，分别在第 258 帧和第 240 帧结束。第一局有断线重连，两局都触发救援和合体。青朱两队各胜一局，第三局有人拒绝后解散。两次签名结算均由平台服核对。
+- 三个网页轻量客户端加一个完整 Unity 客户端再跑一轮普通 2v2。四端分别在第 416 帧和第 243 帧收到相同的当局结果，比分 1 比 1。只有 Unity 在首局确认后下载 5 个战斗资源包，再战未重复拉取。
 
 60 秒适合快玩，自动对战中有 10.44% 平局。想分出胜负可选 90 秒或 120 秒，平局率分别为 3.61% 和 1.17%。这是 AI 对战的统计，真人对局可能不同。
 
@@ -59,6 +60,7 @@ python tools/run_party_test.py --challenges
 python tools/run_party_test.py --challenges --unity-guest
 python tools/run_party_test.py --mini
 python tools/run_party_test.py --four
+python tools/run_party_test.py --four --unity-guest
 python tools/practice_balance.py
 node tools/test_town_assets.cjs
 ```
