@@ -83,8 +83,13 @@ class WebHandler(http.server.SimpleHTTPRequestHandler):
         return super().guess_type(path)
 
 
+class PreviewServer(http.server.ThreadingHTTPServer):
+    # Several isolated clients may request assets at the same instant.
+    request_queue_size = 64
+
+
 def server(folder, port=0, cdn=ROOT / 'cdn-dist/themes', full=None):
-    return http.server.ThreadingHTTPServer(("127.0.0.1", port),
+    return PreviewServer(("127.0.0.1", port),
             functools.partial(WebHandler, directory=str(folder), cdn=cdn.resolve(),
                               full=full.resolve() if full else None))
 
