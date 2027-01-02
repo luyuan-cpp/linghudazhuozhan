@@ -162,6 +162,58 @@ async function play(label,name,id) {
   console.log('MINI_SANDBOX_OK',label,packages,peer.frames,calls,commands);
   delete global[name];
 }
+async function editor() {
+  const author=await boot('WeChatPreview','wx');
+  const yes=p=>p.tap(1390,855);
+  const seen=(p,text)=>p.messages.includes(text);
+  author.tap(1100,895);
+  author.tap(1120,450);
+  await until(()=>seen(author,'新建残局'),'my boards');
+  assert.deepEqual(author.packages,[]);
+  yes(author);
+  await until(()=>seen(author,'下载并进入'),'editor package');
+  yes(author);
+  await until(()=>seen(author,'退出编辑'),'opened editor');
+  const cell=(x,y)=>author.tap(960+(x-7)*61.4,562+(y-6)*61.4);
+  cell(1,3);cell(3,1);
+  author.tap(1530,875);
+  cell(4,4);cell(6,6);
+  author.tap(1530,1014);
+  author.tap(1760,1014);
+  author.tap(1755,855);
+  yes(author);
+  await until(()=>author.latest?.puzzle_id,'trial');
+  const initial=author.latest;
+  assert.equal(initial.crates.length,2);
+  assert.equal(initial.bubbles_remaining,4);
+  assert(initial.walls.some(c=>c.x===4&&c.y===4));
+  assert(!initial.walls.some(c=>c.x===6&&c.y===6));
+  author.tap(1755,855);
+  await until(()=>seen(author,'已发布'),'author publication');
+  assert.equal(author.latest.winner_team,1);
+  yes(author);
+  assert.match(author.share.query,/^room=[1-9][0-9]{5}$/);
+  const guest=await boot('DouyinPreview','tt',{room:author.share.query.slice(5)});
+  yes(guest);
+  await until(()=>seen(guest,'开始破阵'),'friend invitation');
+  yes(guest);
+  await until(()=>seen(guest,'下载并进入'),'friend consent');
+  yes(guest);
+  await until(()=>guest.latest?.puzzle_id,'friend play');
+  assert.notEqual(initial.room_id,guest.latest.room_id);
+  assert.notEqual(author.uid,guest.uid);
+  for(const k of ['puzzle_id','crates','walls','bubbles_remaining']) assert.deepEqual(initial[k],guest.latest[k]);
+  guest.tap(1755,855);
+  await until(()=>seen(guest,'破阵成功'),'friend clear');
+  for(const p of [author,guest]) {
+    assert.equal(p.latest.winner_team,1);
+    assert.equal(p.latest.bubbles_remaining,3);
+    assert.deepEqual(p.packages,['battle']);
+  }
+  console.log('MINI_EDITOR_OK wx created and verified, tt joined by share, both cleared');
+  delete global.wx;delete global.tt;
+}
+
 async function challenges() {
   const yes=p=>p.tap(1390,855), alt=p=>p.tap(1060,855);
   const has=(p,s)=>p.messages.includes(s);
@@ -200,7 +252,10 @@ async function challenges() {
   host.messages.length=0;guest.messages.length=0;
   host.tap(1100,895);yes(host);
   await until(()=>has(host,'下一项'),'saved template');
-  alt(host);yes(host);
+  // Community boards may sort before the official puzzle; choose the intended level by title.
+  for(let i=0;i<100 && !has(host,'一泡双箱入门残局');i++) alt(host);
+  assert(has(host,'一泡双箱入门残局'));
+  yes(host);
   assert(has(host,'开始破阵'));
   host.tap(550,745);
   const puzzle=host.share.query.slice(5);
@@ -210,6 +265,7 @@ async function challenges() {
   await until(()=>has(guest,'开始破阵'),'puzzle invite');
   yes(guest);yes(host);
   await until(()=>both(s=>s.mode==='workshop_puzzle'),'puzzle run');
+  assert(both(s=>s.puzzle_id==='puz_official_1'));
   assert.deepEqual(host.latest.walls,guest.latest.walls);
   assert.deepEqual(host.latest.crates,guest.latest.crates);
   assert(both(s=>s.bubbles_remaining===4));
@@ -369,5 +425,6 @@ async function squad() {
     await pair();
     await squad();
     await challenges();
+    await editor();
   }
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>process.exit(process.exitCode||0));
