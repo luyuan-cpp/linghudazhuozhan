@@ -1,0 +1,100 @@
+{
+  "builds": {
+    "client": "c61e0c993ca226d08f2b2ebc0ff3ffcec1992d3b",
+    "server_platform": "9340214b0397dbb2981e9f3e7d58fd93499a6d95",
+    "server_battle": "2af77f31d1a0cc1eb2b8d87ed2a91d3f54b50f99"
+  },
+  "environment": "Local Go binaries with temporary sandbox profiles. Separate Chrome accounts, real WebSocket frames and platform save verification.",
+  "two_web_clients": {
+    "unity_friend": false,
+    "saved_then_reloaded": true,
+    "initial_failed_tick": 135,
+    "revision": 2,
+    "crates": [
+      [
+        1,
+        3
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "wall": [
+      4,
+      4
+    ],
+    "bubble_limit": 4,
+    "author_tick": 69,
+    "friend_tick": 76,
+    "clears": 2,
+    "distinct_users": true,
+    "same_layout": true,
+    "copied_six_digit_invite": true,
+    "bubbles_used": [
+      1,
+      1
+    ],
+    "zip_requests": [
+      0,
+      0
+    ],
+    "manual_code_matches_link": true,
+    "draft_private": true
+  },
+  "unity_and_web": {
+    "unity_friend": true,
+    "saved_then_reloaded": true,
+    "initial_failed_tick": 135,
+    "revision": 2,
+    "crates": [
+      [
+        1,
+        3
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "wall": [
+      4,
+      4
+    ],
+    "bubble_limit": 4,
+    "author_tick": 67,
+    "friend_tick": 73,
+    "clears": 2,
+    "distinct_users": true,
+    "same_layout": true,
+    "copied_six_digit_invite": true,
+    "bubbles_used": [
+      1,
+      1
+    ],
+    "zip_requests": [
+      0,
+      5
+    ],
+    "unity_authored": true
+  },
+  "mini": {
+    "sdk": "wx and tt stand-ins",
+    "author": "WeChatPreview",
+    "friend": "DouyinPreview",
+    "shared_query": true,
+    "distinct_users": true,
+    "clears": 2,
+    "matching_layout": true,
+    "bubble_limit": 4,
+    "bubbles_used": [
+      1,
+      1
+    ],
+    "packages_per_client": [
+      "battle"
+    ]
+  },
+  "starter_bytes": 4183829,
+  "full_directory_bytes": 19667810
+}

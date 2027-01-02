@@ -2,11 +2,13 @@
 
 > 先看 [本轮实测与未通过项](docs/DELIVERY_STATUS.md) 和 [七个状态的像素评分卡](docs/VISUAL_SCORECARD.md)。下表为 2027-01-02 核验版本。第 2 节是 2026-12-10 的历史记录，旧结论不用于本轮签收。
 
+> [自己出题，好友破阵](docs/PUZZLE_EDITOR.md) · 战术工坊 → 我的残局。按格摆箱、摆墙，自己试玩通关自动发布。用六位码邀请好友挑战同一版棋盘。[双端实测](docs/reports/puzzle_editor.json)
+
 > [战术工坊与限泡残局](docs/TACTIC_WORKSHOP.md) 支持六位挑战码同图单挑、双人对战双 AI、限泡破箱。可选三种对手、三档难度、60/90/120 秒和四种规则。见[联机实测](docs/reports/workshop.json)和[5,400 局自动对战](docs/PRACTICE_BALANCE.md)。
 
 > [四人组队与双人回归](docs/FRIEND_ROOMS.md) 覆盖六位码和链接、换搭档、断线恢复、飞针、合体与原班再战。参见[三种四人组合连打实测](docs/reports/squad_rematch.json) 和 [5,000 局仿真](docs/SQUAD_BALANCE.md)。
 
-> [主城冷启动](docs/reports/webgl_cold_5bdf872.json) 实测 4,183,997 B。[完整大厅](docs/reports/webgl_full_f186440.json) 单独发行目录 19,682,536 B。微信与抖音[小游戏预览主包](docs/reports/mini_5bdf872.json) 各 2,730,092 B，未做渠道编译。现有四张横屏稿，竖屏与另外两套主题尚未定稿。平台服基于上游快照独立建仓，按基线差异选取修复，不直接合并无共同祖先的分支。
+> [主城冷启动](docs/reports/webgl_cold_c61e0c9.json) 实测 4,183,829 B。[完整大厅](docs/reports/webgl_full_c61e0c9.json) 单独发行目录 19,667,810 B。微信与抖音[小游戏预览主包](docs/reports/mini_c61e0c9.json) 各 2,739,116 B，未做渠道编译。现有四张横屏稿，竖屏与另外两套主题尚未定稿。平台服基于上游快照独立建仓，按基线差异选取修复，不直接合并无共同祖先的分支。
 
 ## 1. 仓库矩阵与远端核验 Commit SHA
 
@@ -14,8 +16,8 @@
 |---|---|---|---|---|
 | 主控仓 | `https://github.com/luyuan-cpp/linghudazhuozhan` | Public | `main` | 随本次主控仓提交更新 |
 | 美术子模块 (`art/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-art` | **Private (LFS)** | `main` | `e115459ce6060928ff21856f594eabe3ab1e3454` |
-| Unity 客户端 (`client/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-client` | Public | `main` | `f186440cabd5f3234ca1d19c634e8650d21b26dd` |
-| 平台服 (`server-platform/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-platform` | Public | `main` | `bf248af33b45509901b676aa4cf8b99e8b22d185` |
+| Unity 客户端 (`client/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-client` | Public | `main` | `c61e0c993ca226d08f2b2ebc0ff3ffcec1992d3b` |
+| 平台服 (`server-platform/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-platform` | Public | `main` | `9340214b0397dbb2981e9f3e7d58fd93499a6d95` |
 | 独立战斗服 (`server-battle/`) | `https://github.com/luyuan-cpp/linghudazhuozhan-server-battle` | Public | `main` | `2af77f31d1a0cc1eb2b8d87ed2a91d3f54b50f99` |
 
 - **美术源私库基线**：`luyuan-cpp/qqtang-daoist-art-backup` 提交 `d48dead250316a4634682859f579f304601e0596`（全量 377 张地图 721 条路径成品齐备，末批补齐 8 条原生图形路径 / 49 帧位，原仓 113/113 测试通过）。
