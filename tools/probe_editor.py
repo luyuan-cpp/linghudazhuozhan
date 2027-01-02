@@ -72,6 +72,11 @@ def test(h, friend, url):
     assert coords(draft["crates"]) == [(1, 3), (3, 1), (8, 7)]
     assert coords(draft["walls"]) == [(4, 4)] and draft["bubble_limit"] == 4
     h.shot("03-draft")
+    if not MIXED:
+        friend.load(url)
+        friend.tap(WORKSHOP)
+        assert action(friend, "workshop/mine", MINE)["puzzles"] == []
+        friend.shot("03-private")
     h.load(url)
     h.tap(WORKSHOP)
     saved = action(h, "workshop/mine", MINE)["puzzles"]
@@ -120,6 +125,14 @@ def test(h, friend, url):
     friend.load(invite.replace("/?room=", "/full/?room=") if MIXED else invite)
     found = action(friend, "rooms/lookup", CONFIRM)["challenge"]
     assert found["code"] == issued["challenge_code"] and found["revision"] == 2
+    if not MIXED:
+        # The share URL and the manual six digits must resolve to exactly the same revision.
+        friend.load(url)
+        friend.tap((1650, 650))
+        friend.tap(ALT)
+        friend.page.keyboard.type(issued["challenge_code"])
+        friend.shot("09-code")
+        assert action(friend, "rooms/lookup", CONFIRM)["challenge"] == found
     friend.shot("09-challenge")
     if MIXED:
         friend.tap(CONFIRM)
@@ -149,6 +162,8 @@ def test(h, friend, url):
                   author_tick=h.latest["tick"], friend_tick=friend.latest["tick"], clears=p["clears"],
                   distinct_users=True, same_layout=True, copied_six_digit_invite=True,
                   bubbles_used=[1, 1], zip_requests=[len(h.archives), len(friend.archives)])
+    if not MIXED:
+        report.update(manual_code_matches_link=True, draft_private=True)
     if MIXED:
         unity_editor(friend)
         report["unity_authored"] = True
