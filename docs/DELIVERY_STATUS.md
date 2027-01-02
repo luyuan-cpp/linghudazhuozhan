@@ -1,6 +1,12 @@
 # 2027-01-02 本机联调交付记录
 
-**当前可本地体验，尚未上线。** 客户端 1febbef（主城与小游戏构建 5bdf872），平台服 bf248af33，独立战斗服 2af77f3，美术 e115459。完整版本见 [仓库矩阵](../HANDOFF_PROGRESS.md)。本轮由 Codex 接管，未调用 Gemini，未请求真实支付、广告或在线战术模型。
+**当前可本地体验，尚未上线。** 客户端 f186440（主城与小游戏构建 5bdf872），平台服 bf248af33，独立战斗服 2af77f3，美术 e115459。完整版本见 [仓库矩阵](../HANDOFF_PROGRESS.md)。本轮由 Codex 接管，未调用 Gemini，未请求真实支付、广告或在线战术模型。
+
+## 战术工坊与限泡残局
+
+轻量主城、完整 Unity、微信与抖音预览版已接入[战术工坊](TACTIC_WORKSHOP.md)。同码复用初始棋盘和规则。两名玩家可各自单挑，或使用另外的临时房间码组队迎战双 AI。限泡残局使用绑定版本的独立挑战码。工坊不发收益。
+
+[联机记录](reports/workshop.json)覆盖网页同码单挑、跨客户端救援与合体、完整大厅创建及启动模板、残局成功和失败，以及四个独立网页客户端连打两局。小游戏仍使用模拟 SDK。[5,400 局 AI 对战](PRACTICE_BALANCE.md)重复运行两次，报告一致，三种人格的胜率差为 5.03 个百分点。军师默认关闭，未连接外部模型。自定义阵名支持 16 种组合，逐格编辑残局仍需走服务接口。普通对战尚不自动生成挑战码。
 
 ## 原班再战
 
@@ -33,7 +39,7 @@
 
 | 项目 | 已实测 | 尚未通过 |
 |---|---|---|
-| Unity 与 WebGL | [主城全部文件与摘要](reports/webgl_5bdf872.json) 与 [新端口浏览器冷启动](reports/webgl_cold_5bdf872.json) 一致。共 78 个文件，4,183,997 B（3.99 MiB），距 4,194,304 B 上限还有 10,307 B。[完整大厅](reports/webgl_full_1febbef.json) 独立发行目录 19,648,177 B，[上一版本浏览器冷启动](reports/webgl_split_dfd9ec9.json) 实传 19,641,887 B。 | 主城采用精简呈现，尚未实测各渠道封装后的包体及设备兼容性。 |
+| Unity 与 WebGL | [主城全部文件与摘要](reports/webgl_5bdf872.json) 与 [新端口浏览器冷启动](reports/webgl_cold_5bdf872.json) 一致。共 78 个文件，4,183,997 B（3.99 MiB），距 4,194,304 B 上限还有 10,307 B。[完整大厅](reports/webgl_full_f186440.json) 独立发行目录 19,682,536 B，[上一版本浏览器冷启动](reports/webgl_split_dfd9ec9.json) 实传 19,641,887 B。 | 主城采用精简呈现，尚未实测各渠道封装后的包体及设备兼容性。 |
 | 风格与城市 | dao_q 横屏支持主城、沙海、小猪村及探险秘境。后三包分别为 65,732 B、64,372 B、2,596,495 B。冷启动不拉取 ZIP，按需下载后校验版本对应的长度与 SHA-256。 | 分城复用主城战场，沙海替换石墙，小猪村替换木箱，秘境补充小怪和首领。完整 Addressables 迁移、风格热切换、其他主题及竖屏尚待后续。 |
 | 真实渠道 | 微信、抖音已生成[小游戏预览工程](reports/mini_5bdf872.json)，以模拟 SDK 连本机双服。已实现正式取码、两种 code 换身份和 Steam 服务端验票。模拟响应测试成功、异常、重复票、未配置渠道、存档隔离，生产禁止沙箱身份。 | [配置及待填项](../deploy/README.md)。未接真实 AppID 验证、Steam 客户端 SDK、苹果与谷歌、支付补单退款和广告回调。生产经济入口返回 503，客户端部分入口尚需按端隐藏。 |
 | 部署和存储 | 平台服变更仅在 go/lh_lobby 和既有上游版本记录内。已保留 upstream。HTTP 账号/IP 限流、WS 并发与消息限额、JSON 备份恢复、Compose 配置检查通过。 | Docker 守护进程不可用，未实跑容器、Nginx、证书或外网 WSS。缺生产数据库迁移、增量容灾、跨实例防重、完整审计与压力测试。 |
@@ -47,7 +53,7 @@
 
 ## 完整大厅的流量
 
-- [上一版完整目录](reports/webgl_full_2008f77.json) 为 64,710,817 B。现在完整目录为 19,648,177 B，减少 69.64%。浏览器选择完整版后才拉取这一套 Unity 程序。主城可以独立对战。玩家先经过主城再进入完整版需累加两个页面的流量。
+- [上一版完整目录](reports/webgl_full_2008f77.json) 为 64,710,817 B。现在完整目录为 19,682,536 B，减少 69.58%。浏览器选择完整版后才拉取这一套 Unity 程序。主城可以独立对战。玩家先经过主城再进入完整版需累加两个页面的流量。
 - 完整版仅在隔离的 WebGL 工程中裁剪字体和场景依赖，图集仅打入 36 张本地精灵中的适用项，保留主界面、弹窗、角色立绘、糖泡、模式与状态图标。其余 264 张按用途分为七包，原始 PNG、非 Web 项目与城市包保持独立。未被当前页面使用的旧版美术不随发行版推送。
 - [此前分包回归](reports/webgl_split_dfd9ec9.json) 中，完整版客人确认邀请后，先检查资源，再提示下载。第一次确认下载场景、人物、特效、结算与共享徽章共 20,088,241 B（19.16 MiB）。已完成放泡、结算和返回。随后进秘境仅追加地图和怪物动作共 5,001,276 B。重载后再进演武，五包命中缓存，ZIP 传输 0 B。刷新本身另传 6,313,713 B 的网页文件，具体取决于浏览器缓存策略。
 - 手记只需共享徽章 286,320 B，灯笼挂饰独立 307,908 B。各包首次使用时告知体积，支持取消及重试。通过 SHA-256 和文件数校验后再加载精灵，完成后继续所选功能。缓存命中时仍有解码耗时。未测低内存手机峰值、长时帧率和生僻字显示。
@@ -97,6 +103,11 @@ pwsh -NoProfile -File tools/build_client.ps1 -Target WebGL -DefaultTheme dao_q -
 python tools/verify_webgl.py
 python tools/verify_full.py
 python tools/build_minigames.py
+python tools/run_party_test.py --challenges
+python tools/run_party_test.py --challenges --unity-guest
+python tools/run_party_test.py --mini
+python tools/run_party_test.py --four
+python tools/practice_balance.py
 # 已运行本机双服时执行以下两条
 node tools/test_mini_runtime.cjs --live
 python tools/probe_minigame_party.py

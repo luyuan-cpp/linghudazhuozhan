@@ -1,0 +1,166 @@
+{
+  "builds": {
+    "town_and_minigames": "5bdf87295ad568859827a1ba62e1661cbd1485f4",
+    "full": "f186440cabd5f3234ca1d19c634e8650d21b26dd",
+    "battle": "2af77f31d1a0cc1eb2b8d87ed2a91d3f54b50f99",
+    "platform": "bf248af33b45509901b676aa4cf8b99e8b22d185"
+  },
+  "environment": "local Go services with sandbox accounts; separate Chrome clients driven by UI input",
+  "webgl": {
+    "unity_guest": false,
+    "solo_crates": 32,
+    "persona": "rusher",
+    "seconds": 60,
+    "solo_rooms": 2,
+    "duo": {
+      "tick": 258,
+      "winner": 2,
+      "rescue": 1,
+      "combo": true
+    },
+    "puzzle_id": "puz_official_1",
+    "bubble_limit": 4,
+    "puzzle_rooms": 2,
+    "failed_crates_left": 2,
+    "cleared_in": 2,
+    "clear_tick": 183,
+    "frames": [
+      307,
+      216,
+      93
+    ]
+  },
+  "mixed": {
+    "unity_guest": true,
+    "solo_crates": 39,
+    "persona": "rusher",
+    "seconds": 60,
+    "solo_rooms": 2,
+    "duo": {
+      "tick": 255,
+      "winner": 2,
+      "rescue": 1,
+      "combo": true
+    },
+    "puzzle_id": "puz_official_1",
+    "bubble_limit": 4,
+    "puzzle_rooms": 2,
+    "failed_crates_left": 2,
+    "cleared_in": 2,
+    "clear_tick": 181,
+    "frames": [
+      305,
+      92,
+      275,
+      92
+    ],
+    "unity_created_and_played": true,
+    "unity_played_puzzle": true
+  },
+  "four_webgl_regression": {
+    "full_unity_guest": false,
+    "tick": 258,
+    "winner": 1,
+    "teams": [
+      1,
+      2,
+      2,
+      1
+    ],
+    "rescues": 1,
+    "reconnected": true,
+    "frames": [
+      129,
+      123,
+      123,
+      116
+    ],
+    "actions": [
+      [
+        "stop",
+        "move",
+        "place_bubble",
+        "stop",
+        "combo"
+      ],
+      [
+        "stop",
+        "place_bubble"
+      ],
+      [
+        "stop",
+        "place_bubble"
+      ],
+      [
+        "stop",
+        "stop",
+        "rescue",
+        "combo"
+      ]
+    ],
+    "rematch": {
+      "tick": 240,
+      "winner": 2,
+      "score": [
+        1,
+        1
+      ],
+      "rescues": 1,
+      "combo": true,
+      "frames": [
+        121,
+        114,
+        114,
+        113
+      ],
+      "actions": [
+        [
+          "stop",
+          "place_bubble",
+          "combo",
+          "place_bubble"
+        ],
+        [
+          "stop"
+        ],
+        [
+          "stop"
+        ],
+        [
+          "stop",
+          "rescue",
+          "combo",
+          "place_bubble"
+        ]
+      ],
+      "first_zip_requests": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "additional_zip_requests": 0,
+      "third_round_declined": true
+    }
+  },
+  "mini": {
+    "test": "tools/test_mini_runtime.cjs --live",
+    "sdk": "mock wx and tt",
+    "source": "WeChatPreview",
+    "guest": "DouyinPreview",
+    "tactic": {
+      "same_layout": true,
+      "seconds": 90,
+      "persona": "rusher",
+      "separate_rooms": true
+    },
+    "puzzle": {
+      "same_layout": true,
+      "bubble_limit": 4,
+      "both_finished": true
+    },
+    "packages_per_client": [
+      "battle"
+    ]
+  }
+}
