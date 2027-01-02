@@ -17,7 +17,7 @@ from verify_webgl import ROOT, server
 SERVICES = (("server-battle", "server", 19500), ("server-platform/go/lh_lobby", "lobby", 19480))
 
 
-def run(mini, web_port, minutes, four=False, unity_guest=False):
+def run(mini, web_port, minutes, four=False, unity_guest=False, challenges=False):
     for _, _, port in SERVICES:
         with socket.socket() as check:
             check.bind(("127.0.0.1", port))
@@ -45,22 +45,23 @@ def run(mini, web_port, minutes, four=False, unity_guest=False):
                         time.sleep(.25)
                 else:
                     raise TimeoutError(f"Loopback service {port} not ready")
-            if four:
+            if four or challenges:
                 with server(ROOT / "client/Builds/WebGL", full=ROOT / "client/Builds/WebGLFull") as httpd:
                     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
                     thread.start()
                     try:
-                        args = [sys.executable, "tools/probe_squad.py", str(httpd.server_port), str(marker) + ".drop"]
+                        script = "tools/probe_challenges.py" if challenges else "tools/probe_squad.py"
+                        args = [sys.executable, script, str(httpd.server_port), str(marker) + ".drop"]
                         if unity_guest:
                             args.append("--unity-guest")
-                        subprocess.run(args, cwd=ROOT, check=True, timeout=240)
+                        subprocess.run(args, cwd=ROOT, check=True, timeout=420 if challenges else 240)
                     finally:
                         httpd.shutdown()
                         thread.join()
             else:
                 subprocess.run([sys.executable, "tools/probe_minigame_party.py"], cwd=ROOT, check=True, timeout=90)
             if mini:
-                subprocess.run(["node", "tools/test_mini_runtime.cjs", "--live"], cwd=ROOT, check=True, timeout=100)
+                subprocess.run(["node", "tools/test_mini_runtime.cjs", "--live"], cwd=ROOT, check=True, timeout=180)
             if web_port:
                 builds = ROOT / "client/Builds"
                 with server(builds / "WebGL", web_port, full=builds / "WebGLFull") as httpd:
@@ -83,6 +84,7 @@ def run(mini, web_port, minutes, four=False, unity_guest=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--unity-guest", action="store_true", help="Run 2v2 with a full Unity WebGL guest and three town clients")
+    parser.add_argument("--challenges", action="store_true", help="Test templates, two humans versus two bots and shared puzzles")
     parser.add_argument("--four", action="store_true", help="Play two consecutive 2v2 matches in four isolated WebGL clients")
     parser.add_argument("--mini", action="store_true", help="Also drive both generated mini game previews")
     parser.add_argument("--web-port", type=int, help="Serve built WebGL during a timed manual test")
@@ -90,4 +92,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if not 1 <= args.minutes <= 60 or (args.web_port is not None and not 1 <= args.web_port <= 65535):
         parser.error("Specify 1 to 60 minutes and a valid port")
-    run(args.mini, args.web_port, args.minutes, args.four or args.unity_guest, args.unity_guest)
+    run(args.mini, args.web_port, args.minutes, (args.four or args.unity_guest) and not args.challenges, args.unity_guest, args.challenges)

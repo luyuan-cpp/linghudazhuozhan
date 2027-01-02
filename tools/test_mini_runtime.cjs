@@ -162,6 +162,67 @@ async function play(label,name,id) {
   console.log('MINI_SANDBOX_OK',label,packages,peer.frames,calls,commands);
   delete global[name];
 }
+async function challenges() {
+  const yes=p=>p.tap(1390,855), alt=p=>p.tap(1060,855);
+  const has=(p,s)=>p.messages.includes(s);
+  const host=await boot('WeChatPreview','wx');
+  host.tap(1100,895);
+  alt(host);
+  host.tap(1150,610); // rusher
+  yes(host);
+  host.tap(1150,450); // 90 seconds
+  host.tap(1150,690); // banter off
+  yes(host);
+  await until(()=>has(host,'分享挑战'),'published tactic');
+  assert.deepEqual(host.packages,[]);
+  host.tap(550,745);
+  assert.match(host.share.title,/挑战码 [1-9][0-9]{5}$/);
+  const code=host.share.query.slice(5);
+  const guest=await boot('DouyinPreview','tt',{room:code});
+  yes(guest);
+  await until(()=>has(guest,'单人挑战'),'shared tactic');
+  assert.deepEqual(guest.packages,[]);
+  yes(host);yes(guest);
+  await until(()=>has(host,'下载并进入')&&has(guest,'下载并进入'),'both consent');
+  yes(host);yes(guest);
+  const both=f=>[host,guest].every(p=>p.latest&&f(p.latest));
+  await until(()=>both(s=>s.challenge_code===code),'same code');
+  assert.notEqual(host.latest.room_id,guest.latest.room_id);
+  assert.deepEqual(host.latest.crates,guest.latest.crates);
+  assert(both(s=>s.players[1].persona==='rusher' && s.remaining_sec>80 && s.remaining_sec<=90));
+  host.tap(1755,855);guest.tap(1755,855);
+  await until(()=>both(s=>s.phase==='finished'),'template end');
+  for(const p of [host,guest]) {
+    assert(has(p,'再战与分享'));
+    assert.deepEqual(p.packages,['battle']);
+  }
+  alt(guest);alt(host);
+  host.messages.length=0;guest.messages.length=0;
+  host.tap(1100,895);yes(host);
+  await until(()=>has(host,'下一项'),'saved template');
+  alt(host);yes(host);
+  assert(has(host,'开始破阵'));
+  host.tap(550,745);
+  const puzzle=host.share.query.slice(5);
+  assert.notEqual(puzzle,code);
+  guest.show({query:{room:puzzle}});
+  yes(guest);
+  await until(()=>has(guest,'开始破阵'),'puzzle invite');
+  yes(guest);yes(host);
+  await until(()=>both(s=>s.mode==='workshop_puzzle'),'puzzle run');
+  assert.deepEqual(host.latest.walls,guest.latest.walls);
+  assert.deepEqual(host.latest.crates,guest.latest.crates);
+  assert(both(s=>s.bubbles_remaining===4));
+  host.tap(1755,855);guest.tap(1755,855);
+  await until(()=>both(s=>s.phase==='finished'),'puzzle end');
+  for(const p of [host,guest]){
+    assert(has(p,'破阵未成'));
+    assert.deepEqual(p.packages,['battle']);
+  }
+  console.log('MINI_CHALLENGES_OK wx -> tt tactic, verified puzzle, same layouts, no repeated package');
+  delete global.wx;delete global.tt;
+}
+
 async function pair() {
   const host=await boot('WeChatPreview','wx');
   const yes=p=>p.tap(1390,855),alt=p=>p.tap(1060,855);
@@ -307,5 +368,6 @@ async function squad() {
     await play('DouyinPreview','tt','pig');
     await pair();
     await squad();
+    await challenges();
   }
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>process.exit(process.exitCode||0));
